@@ -1,0 +1,68 @@
+<section class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <h1>Standardized API Responses</h1>
+            <p class="lead">
+                For developers who write HTTP API routes in Odoo. Declare a route with <code>api_route</code>, return
+                plain data, and every answer has the same JSON shape: success, errors and pages of records.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <h2>A route</h2>
+<pre><code>from odoo import http
+from odoo.http import request
+from odoo.addons.standardized_responses import api_route, paginate
+
+
+class ContactApi(http.Controller):
+    @api_route("/api/contacts", auth="bearer", methods=["GET"])
+    def list_contacts(self):
+        return paginate(request.env["res.partner"], [], ["id", "name"])</code></pre>
+            <h2>Its answer</h2>
+<pre><code>{
+  "success": true,
+  "message": "Operation successful",
+  "data": [{"id": 7, "name": "Azure Interior"}],
+  "meta": {
+    "pagination": {
+      "count": 1, "next": null, "previous": null,
+      "total_pages": 1, "current_page": 1, "page_size": 10
+    }
+  }
+}</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <h2>What it does</h2>
+            <ul>
+                <li>Turns return values and exceptions into one format, with real HTTP status codes.</li>
+                <li>Keeps model names, record ids and tracebacks out of the answers. Odoo still logs them.</li>
+                <li>Rolls back the database when a request fails, and keeps Odoo's retry of concurrent updates.</li>
+                <li>Pages through records with a page size limit, and lists only what the user may see.</li>
+                <li>Writes dates, binary fields and relations in one documented way.</li>
+                <li>Translates its messages. Arabic is included.</li>
+            </ul>
+            <h2>What it does not do</h2>
+            <ul>
+                <li>It has no screens. It is a library for other modules.</li>
+                <li>It changes only the routes that use it. The web client, website, portal and other modules work as before.</li>
+                <li>It adds no login method and no rate limit. Use the ones of Odoo or of your proxy.</li>
+            </ul>
+            <p>
+                The documentation, the source code and the issue tracker are on
+                <a href="https://github.com/Yosef-AlSabbah/odoo-standardized-responses">GitHub</a>.
+                Free software under the LGPL-3 licence.
+            </p>
+            <p class="text-muted">This is an independent project. It is not affiliated with or endorsed by Odoo S.A.</p>
+        </div>
+    </div>
+</section>
