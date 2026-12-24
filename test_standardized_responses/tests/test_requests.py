@@ -108,8 +108,8 @@ class TestRequests(ApiCase):
         for url in ("/test_sr/data", "/test_sr/raise/unexpected", "/test_sr/raise/user", "/test_sr/file"):
             generated = self.call("GET", url).headers["X-Request-ID"]
             self.assertRegex(generated, r"^[0-9a-f]{32}$")
-            given = self.call("GET", url, headers={"X-Request-ID": "trace-1"})
-            self.assertEqual(given.headers["X-Request-ID"], "trace-1")
+            given = self.call("GET", url, headers={"X-Request-ID": "trace:1/a+b="})
+            self.assertEqual(given.headers["X-Request-ID"], "trace:1/a+b=")
             unsafe = self.call("GET", url, headers={"X-Request-ID": "a b"})
             self.assertRegex(unsafe.headers["X-Request-ID"], r"^[0-9a-f]{32}$")
 

@@ -54,8 +54,8 @@ class ApiError(Exception):
     """An error a controller raises on purpose, with a message for the client.
 
     Raising it stops the request and rolls back its database changes. Subclass
-    it to name the errors of an API: ``status_code`` and ``default_message`` are
-    the defaults of the class.
+    it to name the errors of an API: ``status_code``, ``default_message`` and
+    ``code`` are the defaults of the class.
 
     :param message: a text for people. It is sent to the client as it is.
     :type message: str or None
@@ -65,6 +65,9 @@ class ApiError(Exception):
     :type status_code: int or None
     :param headers: extra HTTP headers as ``(name, value)`` pairs.
     :type headers: list[tuple[str, str]] or None
+    :param code: a short name of the error for programs, see
+        :meth:`.responses.StandardResponse.error`.
+    :type code: str or None
     :raise ValueError: if the status is not an error status.
 
     Example::
@@ -72,14 +75,16 @@ class ApiError(Exception):
         class OutOfStock(ApiError):
             status_code = 409
             default_message = "This product is out of stock"
+            code = "out_of_stock"
 
         raise OutOfStock(errors={"product_id": ["No units left."]})
     """
 
     status_code = 400
     default_message = DEFAULT_ERROR_MESSAGE
+    code = None
 
-    def __init__(self, message=None, errors=None, status_code=None, headers=None):
+    def __init__(self, message=None, errors=None, status_code=None, headers=None, code=None):
         self.message = message or self.default_message
         self.errors = errors
         if status_code is not None:
@@ -87,6 +92,8 @@ class ApiError(Exception):
         if not 400 <= self.status_code <= 599:
             raise ValueError(f"{self.status_code} is not an error status.")
         self.headers = headers
+        if code is not None:
+            self.code = code
         super().__init__(self.message)
 
     @property
@@ -105,6 +112,7 @@ class ErrorDetails(NamedTuple):
     errors: object = None
     status_code: int = 400
     headers: object = None
+    code: str | None = None
 
 
 def describe_exception(exc):
@@ -136,7 +144,7 @@ def describe_exception(exc):
     """
     match exc:
         case ApiError():
-            return ErrorDetails(exc.message, exc.errors, exc.status_code, exc.headers)
+            return ErrorDetails(exc.message, exc.errors, exc.status_code, exc.headers, exc.code)
         case SessionExpiredException():
             return _generic(401)
         case AccessDenied():
@@ -217,8 +225,6 @@ def _declared_constraint_message(constraint_name):
         return None
     # The error answer must not depend on the database still being reachable.
     with contextlib.suppress(psycopg2.Error):
-        # The failed statement left the transaction unusable. It is about to be discarded anyway.
-        request.env.cr.rollback()
         constraint = request.env["ir.model.constraint"].sudo().search([("name", "=", constraint_name)], limit=1)
         return constraint.message or None
     return None

@@ -4,6 +4,7 @@ from odoo.http import Response
 from odoo.tools.translate import LazyTranslate
 
 from .serialization import dumps
+from .settings import error_codes_enabled
 from .translation import translate
 
 _lt = LazyTranslate(__name__)
@@ -13,6 +14,30 @@ DEFAULT_ERROR_MESSAGE = _lt("An error occurred")
 
 # These statuses forbid a response body, so they cannot carry the format.
 BODYLESS_STATUS_CODES = (204, 205)
+
+VALIDATION_ERROR_CODE = "validation_error"
+
+# The same codes as in drf-standardized-responses.
+STATUS_CODES = {
+    400: "bad_request",
+    401: "not_authenticated",
+    402: "payment_required",
+    403: "permission_denied",
+    404: "not_found",
+    405: "method_not_allowed",
+    406: "not_acceptable",
+    409: "conflict",
+    410: "gone",
+    412: "precondition_failed",
+    413: "content_too_large",
+    415: "unsupported_media_type",
+    422: "unprocessable_content",
+    429: "throttled",
+    500: "server_error",
+    502: "bad_gateway",
+    503: "service_unavailable",
+    504: "gateway_timeout",
+}
 
 
 class StandardResponse:
@@ -57,7 +82,7 @@ class StandardResponse:
         return _json_response(body, status_code, headers)
 
     @staticmethod
-    def error(message=None, errors=None, status_code=400, headers=None):
+    def error(message=None, errors=None, status_code=400, headers=None, code=None):
         """Build an error response.
 
         Returning it from an :func:`~.routing.api_route` rolls back what the
@@ -73,6 +98,11 @@ class StandardResponse:
         :param int status_code: an HTTP status from 400 to 599.
         :param headers: extra HTTP headers as ``(name, value)`` pairs.
         :type headers: list[tuple[str, str]] or None
+        :param code: a short name of the error for programs, which does not
+            change when the message does. Left out of the body when not given,
+            unless the system parameter ``standardized_responses.error_codes``
+            is on. It is then chosen by status.
+        :type code: str or None
         :rtype: odoo.http.Response
         :raise ValueError: if ``status_code`` is out of range.
 
@@ -85,8 +115,10 @@ class StandardResponse:
         body = {
             "success": False,
             "message": translate(message or DEFAULT_ERROR_MESSAGE),
-            "data": {},
         }
+        if code or error_codes_enabled():
+            body["code"] = code or _default_code(status_code, errors)
+        body["data"] = {}
         if errors:
             body["errors"] = errors
         return _json_response(body, status_code, headers)
@@ -112,6 +144,18 @@ class StandardResponse:
             return StandardResponse.paginated(rows[page.offset : page.offset + page.size], page)
         """
         return StandardResponse.success(data, message, {**(meta or {}), "pagination": page.to_meta()})
+
+
+def _default_code(status_code, errors):
+    """Return the code of an error that names none.
+
+    :param int status_code: the HTTP status.
+    :param errors: the details of the error or ``None``.
+    :rtype: str
+    """
+    if status_code == 400 and errors:
+        return VALIDATION_ERROR_CODE
+    return STATUS_CODES.get(status_code, "error")
 
 
 def _json_response(body, status_code, headers):

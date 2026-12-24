@@ -40,11 +40,13 @@ class ApiCase(HttpCase):
         self.assertEqual(response.headers["Content-Type"], "application/json; charset=utf-8")
         self.assertEqual(response.json(), {"success": True, "message": message, "data": data})
 
-    def assertError(self, response, status, message, errors=None):
+    def assertError(self, response, status, message, errors=None, code=None):
         """Check a complete error body."""
         self.assertEqual(response.status_code, status, response.text)
         self.assertEqual(response.headers["Content-Type"], "application/json; charset=utf-8")
         body = {"success": False, "message": message, "data": {}}
+        if code:
+            body["code"] = code
         if errors:
             body["errors"] = errors
         self.assertEqual(response.json(), body)

@@ -4,12 +4,14 @@ Odoo picks a dispatcher by the ``type`` of the matched route. Adding a type, as
 opposed to changing the existing ones, leaves every other route untouched.
 """
 
+import contextlib
 import inspect
 import json
 import logging
 import re
 import uuid
 
+import psycopg2
 import werkzeug.exceptions
 from werkzeug.exceptions import HTTPException, MethodNotAllowed
 
@@ -117,6 +119,7 @@ class StandardizedDispatcher(Dispatcher):
         if isinstance(exc, HTTPException) and (exc.response is not None or not exc.code or exc.code < 400):
             # A redirect or a response the controller built itself.
             return exc
+        self._discard_transaction()
         details = describe_exception(exc)
         response = StandardResponse.error(**details._asdict())
         if response.status_code >= 500:
@@ -134,6 +137,17 @@ class StandardizedDispatcher(Dispatcher):
         root.set_csp(response)
         return response
 
+    def _discard_transaction(self):
+        """Roll back, so that the error answer can read settings and translations.
+
+        A failed SQL statement leaves the transaction unusable. Odoo discards it
+        after an error in any case.
+        """
+        env = self.request.env
+        if env is not None and not env.cr.closed:
+            with contextlib.suppress(psycopg2.Error):
+                env.cr.rollback()
+
     def _get_request_id(self):
         """Take over the request id of the client or a proxy, or create one.
 
@@ -141,7 +155,7 @@ class StandardizedDispatcher(Dispatcher):
         :rtype: str
         """
         given = self.request.httprequest.headers.get(REQUEST_ID_HEADER, "")
-        return given if re.fullmatch(r"[A-Za-z0-9._-]{1,128}", given) else uuid.uuid4().hex
+        return given if re.fullmatch(r"[A-Za-z0-9._:/+=-]{1,128}", given) else uuid.uuid4().hex
 
     def _is_json(self):
         """Tell whether the body is declared as JSON, by any of its media types.

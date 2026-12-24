@@ -18,7 +18,8 @@ class TestErrors(ApiCase):
         forbidden = "You do not have permission to perform this action"
         cases = {
             "api": (409, "Custom", {"field": ["Bad."]}),
-            "api_subclass": (409, "Out of stock"),
+            "api_subclass": (409, "Out of stock", None, "out_of_stock"),
+            "api_code": (410, "Closed", None, "shop_closed"),
             "api_503": (503, "Maintenance"),
             "access_denied": (401, "Access denied"),
             "access_denied_text": (401, "Too many attempts"),
@@ -39,6 +40,31 @@ class TestErrors(ApiCase):
                 response = self.call("GET", f"/test_sr/raise/{name}")
                 self.assertError(response, *expected)
                 self.assertNotIn(SECRET, response.text + str(response.headers))
+
+    @mute_logger("odoo.http", "odoo.sql_db", DISPATCHER_LOGGER)
+    def test_codes_for_every_error(self):
+        """The setting adds codes. The last case leaves a transaction that cannot be read from."""
+        self.env["ir.config_parameter"].sudo().set_param("standardized_responses.error_codes", "True")
+        cases = {
+            "api_subclass": "out_of_stock",
+            "api": "conflict",
+            "access_denied": "not_authenticated",
+            "access_error": "permission_denied",
+            "missing": "not_found",
+            "validation": "validation_error",
+            "user": "unprocessable_content",
+            "user_custom": "error",
+            "too_many": "throttled",
+            "unexpected": "server_error",
+            "sql": "server_error",
+        }
+        for name, code in cases.items():
+            with self.subTest(name):
+                self.env.registry.clear_cache()
+                self.assertEqual(self.call("GET", f"/test_sr/raise/{name}").json()["code"], code)
+        self.assertEqual(self.call("DELETE", "/test_sr/data").json()["code"], "method_not_allowed")
+        self.assertEqual(self.call("GET", "/test_sr/required").json()["code"], "validation_error")
+        self.assertNotIn("code", self.call("GET", "/test_sr/data").json())
 
     @mute_logger("odoo.http")
     def test_headers_are_kept(self):

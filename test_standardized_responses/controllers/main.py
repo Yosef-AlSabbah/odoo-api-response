@@ -26,6 +26,7 @@ class OutOfStock(ApiError):
 
     status_code = 409
     default_message = "Out of stock"
+    code = "out_of_stock"
 
 
 class CustomUserError(UserError):
@@ -43,6 +44,8 @@ def make_error(name):
     return {
         "api": lambda: ApiError("Custom", {"field": ["Bad."]}, 409, [("Retry-After", "7")]),
         "api_subclass": OutOfStock,
+        "api_code": lambda: ApiError("Closed", status_code=410, code="shop_closed"),
+        "sql": lambda: request.env.cr.execute("SELECT 1 / 0"),
         "api_503": lambda: ApiError("Maintenance", status_code=503),
         "access_denied": AccessDenied,
         "access_denied_text": lambda: AccessDenied("Too many attempts"),

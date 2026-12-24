@@ -4,9 +4,7 @@ The query parameters and the ``pagination`` block follow
 ``drf-standardized-responses``: ``?page=2&page_size=20``, and ``?page=last``.
 """
 
-import logging
 import math
-import re
 from typing import NamedTuple
 from urllib.parse import urlencode
 
@@ -16,20 +14,16 @@ from odoo.tools.translate import LazyTranslate
 from .exceptions import VALIDATION_FAILED, ApiError
 from .responses import StandardResponse
 from .serialization import serialize
+from .settings import MAX_PAGE_SIZE, PAGE_SIZE, get_positive_int, positive_int
 from .translation import translate
 
 _lt = LazyTranslate(__name__)
-_logger = logging.getLogger(__name__)
 
 PAGE_PARAM = "page"
 PAGE_SIZE_PARAM = "page_size"
 
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_MAX_PAGE_SIZE = 100
-
-# System parameters an administrator can create to change the defaults above.
-PAGE_SIZE_SETTING = "standardized_responses.default_page_size"
-MAX_PAGE_SIZE_SETTING = "standardized_responses.max_page_size"
 
 INVALID_PAGE = _lt("Invalid page")
 INVALID_PAGE_SIZE = _lt("Enter a whole number greater than zero.")
@@ -108,7 +102,7 @@ def resolve_page(count, page_size=None, max_page_size=None):
     size = _requested_page_size(page_size, max_page_size)
     page = Page(1, size, count)
     requested = request.httprequest.args.get(PAGE_PARAM, "1")
-    number = page.total_pages if requested == "last" else _positive_int(requested)
+    number = page.total_pages if requested == "last" else positive_int(requested)
     if number is None or number > page.total_pages:
         raise ApiError(INVALID_PAGE, status_code=404)
     return page._replace(number=number)
@@ -183,45 +177,12 @@ def _requested_page_size(page_size, max_page_size):
     :raise ApiError: 400 if the client sent something else than a positive whole
         number.
     """
-    limit = max_page_size or _setting(MAX_PAGE_SIZE_SETTING, DEFAULT_MAX_PAGE_SIZE)
+    limit = max_page_size or get_positive_int(MAX_PAGE_SIZE, DEFAULT_MAX_PAGE_SIZE)
     requested = request.httprequest.args.get(PAGE_SIZE_PARAM)
     if requested is None:
-        size = page_size or _setting(PAGE_SIZE_SETTING, DEFAULT_PAGE_SIZE)
+        size = page_size or get_positive_int(PAGE_SIZE, DEFAULT_PAGE_SIZE)
     else:
-        size = _positive_int(requested)
+        size = positive_int(requested)
         if size is None:
             raise ApiError(VALIDATION_FAILED, errors={PAGE_SIZE_PARAM: [translate(INVALID_PAGE_SIZE)]})
     return min(size, limit)
-
-
-def _setting(key, default):
-    """Read a positive whole number from the system parameters.
-
-    :param str key: the name of the system parameter.
-    :param int default: the value to use when it is missing or not valid, so
-        that a typing mistake in the settings does not take the API down.
-    :rtype: int
-    """
-    if request.env is None:
-        return default
-    raw = request.env["ir.config_parameter"].sudo().get_param(key)
-    if not raw:
-        return default
-    value = _positive_int(raw.strip())
-    if value is None:
-        _logger.warning("Ignoring the system parameter %s: %r is not a positive whole number.", key, raw)
-        return default
-    return value
-
-
-def _positive_int(text):
-    """Parse a positive whole number written in plain digits.
-
-    ``int()`` alone would also accept signs, spaces, underscores and digits of
-    other scripts, and it is slow on very long texts.
-
-    :param str text: the text to parse.
-    :return: the number, or ``None`` if the text is anything else.
-    :rtype: int or None
-    """
-    return int(text) if re.fullmatch(r"0*[1-9][0-9]{0,17}", text) else None
