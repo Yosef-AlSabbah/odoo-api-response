@@ -36,13 +36,13 @@ jobs:
       matrix:
         include:
           - name: Tests
-            install: test_standardized_responses,standardized_responses_example
-            tags: /test_standardized_responses,/standardized_responses_example
+            install: test_base_api_response,base_api_response_example
+            tags: /test_base_api_response,/base_api_response_example
           - name: Tests with Website
-            install: website,test_standardized_responses,standardized_responses_example
-            tags: /test_standardized_responses,/standardized_responses_example
+            install: website,test_base_api_response,base_api_response_example
+            tags: /test_base_api_response,/base_api_response_example
           - name: Odoo's own HTTP tests with the module installed
-            install: test_http,standardized_responses
+            install: test_http,base_api_response
             tags: /test_http
     services:
       postgres:
@@ -91,6 +91,6 @@ jobs:
         env:
           TAGS: ${{ matrix.tags }}
       - name: Upgrade the module
-        run: python $ODOO --update=standardized_responses --stop-after-init --no-http
+        run: python $ODOO --update=base_api_response --stop-after-init --no-http
       - name: Uninstall the module
         run: python odoo/odoo-bin shell ${ODOO#odoo/odoo-bin } --no-http < modules/scripts/check_uninstall.py

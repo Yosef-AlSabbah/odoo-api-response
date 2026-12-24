@@ -64,11 +64,11 @@ The module needs Odoo Community or Enterprise 18.0 or 19.0, and no Python packag
    ```
 
 2. Add the folder `odoo-standardized-responses` to `addons_path` in your Odoo configuration.
-3. Add `"standardized_responses"` to `depends` in the manifest of the module that has your controllers. Odoo then
+3. Add `"base_api_response"` to `depends` in the manifest of the module that has your controllers. Odoo then
    installs it together with your module.
 
-The repository also has `standardized_responses_example`, which is the example below, and
-`test_standardized_responses`, which holds the tests. Do not install those two in production.
+The repository also has `base_api_response_example`, which is the example below, and
+`test_base_api_response`, which holds the tests. Do not install those two in production.
 
 ## A complete example
 
@@ -79,7 +79,7 @@ The repository also has `standardized_responses_example`, which is the example b
 from odoo import http
 from odoo.http import request
 
-from odoo.addons.standardized_responses import ApiError, StandardResponse, api_route, paginate, serialize
+from odoo.addons.base_api_response import ApiError, StandardResponse, api_route, paginate, serialize
 
 CONTACT_FIELDS = ["id", "name", "email", {"country_id": ["code", "name"]}]
 
@@ -113,7 +113,7 @@ class ContactApi(http.Controller):
         return StandardResponse.success(serialize(contact, CONTACT_FIELDS)[0], "Contact created", status_code=201)
 ```
 
-To try it, install `standardized_responses_example`, create an API key in your user preferences (**Account Security**,
+To try it, install `base_api_response_example`, create an API key in your user preferences (**Account Security**,
 then **New API Key**) and call the route:
 
 ```bash
@@ -148,7 +148,7 @@ raise ApiError("This product is out of stock", status_code=409, code="out_of_sto
 {"success": false, "message": "This product is out of stock", "code": "out_of_stock", "data": {}}
 ```
 
-To have a code in every error, turn on the setting `standardized_responses.error_codes`. An error that names none then
+To have a code in every error, turn on the setting `base_api_response.error_codes`. An error that names none then
 gets one by its status, such as `not_found`, `permission_denied` or `server_error`, and `validation_error` for status 400
 with `errors`.
 
@@ -167,7 +167,7 @@ This compares with version 0.1.4 and with the pull requests that were open there
 
 ## Public API
 
-Import these from `odoo.addons.standardized_responses`. The docstrings describe every argument.
+Import these from `odoo.addons.base_api_response`. The docstrings describe every argument.
 
 | Name | Use |
 | --- | --- |
@@ -277,9 +277,9 @@ There is nothing to configure. To change a default, turn on the developer mode a
 
 | System parameter | Default | Meaning |
 | --- | --- | --- |
-| `standardized_responses.default_page_size` | 10 | page size when the client asks for none |
-| `standardized_responses.max_page_size` | 100 | largest page size a client can get |
-| `standardized_responses.error_codes` | off | `True` adds a `code` to every error |
+| `base_api_response.default_page_size` | 10 | page size when the client asks for none |
+| `base_api_response.max_page_size` | 100 | largest page size a client can get |
+| `base_api_response.error_codes` | off | `True` adds a `code` to every error |
 
 ## Authentication, CSRF, CORS and rate limits
 
@@ -323,8 +323,8 @@ The answers are the same on both. The module uses nothing that is only in Enterp
 
 ```bash
 odoo-bin -d test_db --addons-path=addons,/path/to/odoo-standardized-responses \
-    -i test_standardized_responses,standardized_responses_example \
-    --test-tags /test_standardized_responses,/standardized_responses_example --stop-after-init
+    -i test_base_api_response,base_api_response_example \
+    --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
 ```
 
 CI runs these tests with and without Website, runs Odoo's own HTTP tests with the module installed, and then upgrades

@@ -1,0 +1,234 @@
+"""Routes for the tests: one per behaviour."""
+
+from werkzeug.exceptions import Conflict, InternalServerError, NotFound, TooManyRequests
+
+from odoo import exceptions, http
+from odoo.exceptions import AccessDenied, AccessError, MissingError, RedirectWarning, UserError, ValidationError
+from odoo.http import request
+
+from odoo.addons.base_api_response import (
+    ApiError,
+    StandardResponse,
+    api_route,
+    paginate,
+    resolve_page,
+    serialize,
+)
+
+SECRET = "secret-detail"
+
+# Counts the calls of a route within one request, which Odoo may run more than once.
+CALLS = []
+
+
+class OutOfStock(ApiError):
+    """An error class like the ones an API would define."""
+
+    status_code = 409
+    default_message = "Out of stock"
+    code = "out_of_stock"
+
+
+class CustomUserError(UserError):
+    """A user error that chooses its own status."""
+
+    http_status = 418
+
+
+def make_error(name):
+    """Return the exception a test asks for by name.
+
+    :param str name: a key of the dictionary below.
+    :rtype: Exception
+    """
+    return {
+        "api": lambda: ApiError("Custom", {"field": ["Bad."]}, 409, [("Retry-After", "7")]),
+        "api_subclass": OutOfStock,
+        "api_code": lambda: ApiError("Closed", status_code=410, code="shop_closed"),
+        "sql": lambda: request.env.cr.execute("SELECT 1 / 0"),
+        "api_503": lambda: ApiError("Maintenance", status_code=503),
+        "access_denied": AccessDenied,
+        "access_denied_text": lambda: AccessDenied("Too many attempts"),
+        "access_error": lambda: AccessError(f"{SECRET} res.partner"),
+        "missing": lambda: MissingError(f"{SECRET} res.partner(5,)"),
+        "validation": lambda: ValidationError("Bad value"),
+        "user": lambda: UserError("Not now"),
+        "user_custom": lambda: CustomUserError("Teapot"),
+        "redirect": lambda: RedirectWarning("Configure it first", 42, SECRET),
+        "not_found": NotFound,
+        "conflict_text": lambda: Conflict("Already open"),
+        "too_many": lambda: TooManyRequests(retry_after=30),
+        "http_500": lambda: InternalServerError(SECRET),
+        "unexpected": lambda: ZeroDivisionError(SECRET),
+    }[name]()
+
+
+class TestApi(http.Controller):
+    """Routes that opted in, and ordinary ones to compare with."""
+
+    # Results
+
+    @api_route("/test_api/data", auth="public", methods=["GET"])
+    def data(self):
+        return {"answer": 42}
+
+    @api_route("/test_api/none", auth="public", methods=["GET"])
+    def none(self):
+        return None
+
+    @api_route("/test_api/text", auth="public", methods=["GET"])
+    def text(self):
+        return "<b>plain</b>"
+
+    @api_route("/test_api/created", auth="public", methods=["GET"])
+    def created(self):
+        return StandardResponse.success({"id": 1}, "Created", {"extra": 1}, 201, [("Location", "/x")])
+
+    @api_route("/test_api/file", auth="public", methods=["GET"])
+    def file(self):
+        return request.make_response("a,b", headers=[("Content-Type", "text/csv")])
+
+    @api_route("/test_api/recordset", auth="public", methods=["GET"])
+    def recordset(self):
+        return request.env["test.api.response.item"]
+
+    # Arguments
+
+    @api_route("/test_api/echo/<int:number>", auth="public", methods=["GET", "POST"])
+    def echo(self, number, **params):
+        return {"number": number, **params}
+
+    @api_route("/test_api/body", auth="public", methods=["POST"])
+    def body(self):
+        return request.get_json_data()
+
+    @api_route("/test_api/required", auth="public", methods=["GET", "POST"])
+    def required(self, first, *, second, third=None):
+        return [first, second, third]
+
+    @api_route("/test_api/no_csrf", auth="public", methods=["POST"], csrf=False)
+    def no_csrf(self, name=None):
+        return name
+
+    # Errors
+
+    @api_route("/test_api/raise/<string:name>", auth="public", methods=["GET"])
+    def raise_error(self, name):
+        raise make_error(name)
+
+    @api_route("/test_api/return_exception", auth="public", methods=["GET"])
+    def return_exception(self):
+        return request.not_found()
+
+    @api_route("/test_api/user", auth="user", methods=["GET"])
+    def user(self):
+        return request.env.user.login
+
+    @api_route("/test_api/bearer", auth="bearer", methods=["GET", "POST"])
+    def bearer(self):
+        return request.env.user.login
+
+    @api_route("/test_api/cors", auth="user", methods=["GET"], cors="*")
+    def cors(self):
+        return "ok"
+
+    @api_route("/test_api/item/<model('test.api.response.item'):item>", auth="user", methods=["GET"])
+    def item_from_path(self, item):
+        return serialize(item, ["name"])[0]
+
+    # Database
+
+    @api_route("/test_api/items", auth="user", methods=["GET"])
+    def items(self):
+        return paginate(request.env["test.api.response.item"], [], ["id", "name"])
+
+    @api_route("/test_api/items/limited", auth="user", methods=["GET"])
+    def items_limited(self):
+        return paginate(
+            request.env["test.api.response.item"],
+            [("sequence", ">=", 0)],
+            lambda items: items.mapped("name"),
+            order="name desc",
+            page_size=2,
+            max_page_size=3,
+            message="Items",
+            meta={"extra": True},
+        )
+
+    @api_route("/test_api/numbers", auth="public", methods=["GET"])
+    def numbers(self):
+        numbers = list(range(25))
+        page = resolve_page(len(numbers))
+        return StandardResponse.paginated(numbers[page.offset : page.offset + page.size], page)
+
+    @api_route("/test_api/items/<int:item_id>", auth="user", methods=["GET"])
+    def read_item(self, item_id, fields="name"):
+        return serialize(request.env["test.api.response.item"].browse(item_id), fields.split(","))[0]
+
+    @api_route("/test_api/items", auth="user", methods=["POST"])
+    def create_item(self, name=None, fail=None, **values):
+        item = request.env["test.api.response.item"].create({"name": name, **values})
+        if fail == "return":
+            return StandardResponse.error("Refused after writing")
+        if fail == "return_plain":
+            return request.make_response("nope", status=409)
+        if fail == "serialize":
+            return {"item": item}
+        if fail:
+            raise make_error(fail)
+        return StandardResponse.success(serialize(item, ["id", "name"])[0], status_code=201)
+
+    @api_route("/test_api/items/<int:item_id>", auth="user", methods=["DELETE"])
+    def delete_item(self, item_id):
+        request.env["test.api.response.item"].browse(item_id).unlink()
+
+    @api_route("/test_api/retry", auth="user", methods=["POST"])
+    def retry(self, failures, name, odoo_error=False):
+        """Write, then fail like a transaction that lost against another one."""
+        CALLS.append(name)
+        request.env["test.api.response.item"].create({"name": name})
+        if len(CALLS) <= failures:
+            if odoo_error:
+                raise exceptions.ConcurrencyError("Lost against another transaction")
+            request.env.cr.execute("DO $$ BEGIN RAISE EXCEPTION USING ERRCODE = 'serialization_failure'; END $$")
+        return len(CALLS)
+
+    @api_route("/test_api/readonly", auth="user", methods=["GET"], readonly=True)
+    def write_in_readonly(self, name):
+        CALLS.append(name)
+        request.env["test.api.response.item"].create({"name": name})
+        return len(CALLS)
+
+    # Inheritance, see override.py
+
+    @api_route("/test_api/inherited", auth="public", methods=["GET"])
+    def inherited(self):
+        return {"base": True}
+
+    # Mixed: one path, two kinds of routes
+
+    @api_route("/test_api/mixed", auth="public", methods=["GET"])
+    def mixed_api(self):
+        return "api"
+
+    @http.route("/test_api/mixed", type="http", auth="public", methods=["POST"], csrf=False)
+    def mixed_plain(self):
+        return "plain"
+
+    # Ordinary routes
+
+    @http.route("/test_api/plain", type="http", auth="public", methods=["GET"])
+    def plain(self, error=None):
+        if error:
+            raise make_error(error)
+        return "<p>plain</p>"
+
+    @http.route("/test_api/plain_user", type="http", auth="user", methods=["GET"])
+    def plain_user(self):
+        return "ok"
+
+    @http.route("/test_api/rpc", type="json", auth="public")
+    def rpc(self, error=None):
+        if error:
+            raise make_error(error)
+        return {"answer": 42}

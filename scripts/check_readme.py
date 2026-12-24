@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 README = Path("README.md")
-EXAMPLE = Path("standardized_responses_example/controllers/contacts.py")
+EXAMPLE = Path("base_api_response_example/controllers/contacts.py")
 MARKER = "<!-- example: contacts.py -->"
 
 

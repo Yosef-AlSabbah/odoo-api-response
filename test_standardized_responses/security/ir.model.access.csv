@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_test_standardized_item_user,test.standardized.item user,model_test_standardized_item,base.group_user,1,1,1,1
-access_test_standardized_tag_user,test.standardized.tag user,model_test_standardized_tag,base.group_user,1,1,1,1

@@ -30,7 +30,7 @@ You are named in the advisory if you wish. Please keep the problem private until
 
 ## Scope
 
-In scope is everything in the `standardized_responses` module, for example:
+In scope is everything in the `base_api_response` module, for example:
 
 - answers that show tracebacks, model names, record ids or other internal details that the controller did not send;
 - records or fields that are sent although the user may not read them;
@@ -42,4 +42,4 @@ Out of scope:
 
 - problems of Odoo itself: [report them to Odoo](https://www.odoo.com/security-report);
 - controllers of other modules, for example ones that pass on a search domain from the client;
-- `standardized_responses_example` and `test_standardized_responses`, which are not for production.
+- `base_api_response_example` and `test_base_api_response`, which are not for production.
