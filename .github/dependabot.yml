@@ -9,3 +9,12 @@ updates:
     target-branch: "18.0"
     schedule:
       interval: monthly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /
+    target-branch: "18.0"
+    schedule:
+      interval: monthly
