@@ -86,7 +86,7 @@ differences are:
 | Route type of JSON-RPC, in the tests | `type="jsonrpc"` | `type="json"` |
 | SQL constraints, in the tests | `models.Constraint` | `_sql_constraints` |
 | Names of the Odoo version and of the API key button in the README | Odoo 19 | Odoo 18 |
-| CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` |
+| CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` and the module `auth_timeout` does not exist |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
 client is a major version.
@@ -97,6 +97,25 @@ client is a major version.
 - Sign off your commits with `git commit -s`. This certifies the
   [Developer Certificate of Origin](https://developercertificate.org): that you wrote the change or may submit it.
 - All checks must pass. A maintainer reviews and merges.
+
+## Releasing
+
+For maintainers. Do this on `19.0` first, then on `18.0` with the version of that branch.
+
+1. Check that CI passes on the branch.
+2. In a pull request, set the version in `standardized_responses/__manifest__.py`. In `CHANGELOG.md`, replace
+   "Unreleased" with the version and the date, and remove the sentence about the coming release.
+3. After the merge, tag the commit and push the tag:
+
+   ```bash
+   git switch 19.0 && git pull
+   git tag -a 19.0.1.0.0 -m "19.0.1.0.0"
+   git push origin 19.0.1.0.0
+   ```
+
+4. On GitHub, create a release from the tag and paste the section of the changelog.
+5. On the Odoo Apps store, submit the repository with its branch. Publish only `standardized_responses`: the test and
+   example modules are for developers. Check the store page, which comes from `static/description/index.html`.
 
 ## Licence of contributions
 

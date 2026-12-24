@@ -1,5 +1,7 @@
+from unittest import skipUnless
 from unittest.mock import patch
 
+from odoo import exceptions
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -55,6 +57,16 @@ class TestDatabase(ApiCase):
     def test_retries_are_exhausted(self):
         with patch("odoo.service.model.time.sleep"):
             response = self.call("POST", "/test_sr/retry", json={"name": "Lost", "failures": 99})
+        self.assertError(response, 503, "Service temporarily unavailable, please try again")
+        self.assertEqual(len(CALLS), 5)
+        self.assertEqual(self.count("Lost"), 0)
+
+    @skipUnless(hasattr(exceptions, "ConcurrencyError"), "Odoo 18 does not have this exception")
+    @mute_logger("odoo.http", "odoo.service.model", DISPATCHER_LOGGER)
+    def test_concurrency_error(self):
+        """The exception with which Odoo code itself asks for a retry."""
+        with patch("odoo.service.model.time.sleep"):
+            response = self.call("POST", "/test_sr/retry", json={"name": "Lost", "failures": 99, "odoo_error": True})
         self.assertError(response, 503, "Service temporarily unavailable, please try again")
         self.assertEqual(len(CALLS), 5)
         self.assertEqual(self.count("Lost"), 0)

@@ -2,7 +2,7 @@
 
 from werkzeug.exceptions import Conflict, InternalServerError, NotFound, TooManyRequests
 
-from odoo import http
+from odoo import exceptions, http
 from odoo.exceptions import AccessDenied, AccessError, MissingError, RedirectWarning, UserError, ValidationError
 from odoo.http import request
 
@@ -183,11 +183,13 @@ class TestApi(http.Controller):
         request.env["test.standardized.item"].browse(item_id).unlink()
 
     @api_route("/test_sr/retry", auth="user", methods=["POST"])
-    def retry(self, failures, name):
+    def retry(self, failures, name, odoo_error=False):
         """Write, then fail like a transaction that lost against another one."""
         CALLS.append(name)
         request.env["test.standardized.item"].create({"name": name})
         if len(CALLS) <= failures:
+            if odoo_error:
+                raise exceptions.ConcurrencyError("Lost against another transaction")
             request.env.cr.execute("DO $$ BEGIN RAISE EXCEPTION USING ERRCODE = 'serialization_failure'; END $$")
         return len(CALLS)
 
