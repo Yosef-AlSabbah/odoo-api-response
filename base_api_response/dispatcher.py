@@ -123,8 +123,9 @@ class StandardizedDispatcher(Dispatcher):
         details = describe_exception(exc)
         response = StandardResponse.error(**details._asdict())
         if response.status_code >= 500:
+            # %r, because a decoded path can hold line breaks that would look like other log lines.
             _logger.warning(
-                "Request %s to %s failed with status %s (%s).",
+                "Request %s to %r failed with status %s (%s).",
                 self.request_id,
                 self.request.httprequest.path,
                 response.status_code,

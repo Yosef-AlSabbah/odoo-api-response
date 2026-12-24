@@ -85,6 +85,14 @@ class TestErrors(ApiCase):
         self.assertIn(SECRET, http_log.output[0])
         self.assertIn("trace-9", own_log.output[0])
 
+    @mute_logger("odoo.http")
+    def test_path_cannot_forge_log_lines(self):
+        with self.assertLogs(DISPATCHER_LOGGER, logging.WARNING) as log:
+            response = self.call("GET", "/test_api/raise/unknown%0Aforged%1B%5B31m")
+        self.assertError(response, 500, "Internal server error")
+        self.assertIn("forged", log.records[0].getMessage())
+        self.assertTrue(log.records[0].getMessage().isprintable())
+
     def test_expected_error_is_not_logged_as_error(self):
         with self.assertLogs("odoo.http", logging.INFO) as log:
             self.call("GET", "/test_api/raise/api")
