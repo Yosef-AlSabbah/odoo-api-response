@@ -25,7 +25,7 @@ You need Git, Python 3.12, PostgreSQL and the
 ```bash
 git clone --branch 19.0 https://github.com/YOUR_NAME/odoo-standardized-responses.git
 cd odoo-standardized-responses
-pip install pre-commit
+pip install -r requirements-dev.txt
 pre-commit install
 ```
 
@@ -37,6 +37,9 @@ pre-commit run --all-files
 
 This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
 `base_api_response_example`. If you change one of the two, copy it to the other.
+
+CI also runs CodeQL, a review of new dependencies and `pip-audit`. Do not write about a vulnerability in a public issue or
+pull request: read [SECURITY.md](SECURITY.md).
 
 ## Testing
 
@@ -102,7 +105,7 @@ client is a major version.
 
 For maintainers. Do this on `19.0` first, then on `18.0` with the version of that branch.
 
-1. Check that CI passes on the branch.
+1. Run `pre-commit autoupdate`, merge the open Dependabot updates, and check that CI passes on the branch.
 2. In a pull request, set the version in `base_api_response/__manifest__.py`. In `CHANGELOG.md`, replace
    "Unreleased" with the version and the date, and remove the sentence about the coming release.
 3. After the merge, tag the commit and push the tag:
