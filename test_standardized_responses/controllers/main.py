@@ -225,7 +225,7 @@ class TestApi(http.Controller):
     def plain_user(self):
         return "ok"
 
-    @http.route("/test_sr/rpc", type="jsonrpc", auth="public")
+    @http.route("/test_sr/rpc", type="json", auth="public")
     def rpc(self, error=None):
         if error:
             raise make_error(error)

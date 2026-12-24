@@ -35,7 +35,7 @@ class TestStandardizedItem(models.Model):
     child_ids = fields.One2many("test.standardized.item", "parent_id")
     tag_ids = fields.Many2many("test.standardized.tag")
 
-    _code_unique = models.Constraint("UNIQUE(code)", "The code must be unique.")
+    _sql_constraints = [("code_unique", "UNIQUE(code)", "The code must be unique.")]
 
     @api.constrains("price")
     def _check_price(self):

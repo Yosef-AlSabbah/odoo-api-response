@@ -1,6 +1,6 @@
 # Odoo Standardized Responses
 
-[![CI](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml/badge.svg?branch=19.0)](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml?query=branch%3A19.0)
+[![CI](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml/badge.svg?branch=18.0)](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml?query=branch%3A18.0)
 [![Licence: LGPL-3](https://img.shields.io/badge/licence-LGPL--3-blue.svg)](LICENSE)
 
 An Odoo module for developers who write HTTP API routes. Your controller returns plain data or raises an exception, and
@@ -27,8 +27,8 @@ It answers JSON when all goes well, and an HTML page when it does not. For a con
 ```html
 <!doctype html>
 <html lang=en>
-<title>404 Not Found</title>
-<h1>Not Found</h1>
+<title>400 Bad Request</title>
+<h1>Bad Request</h1>
 <p>Record does not exist or has been deleted.<br>(Record: res.partner(99999,), User: 2)</p>
 ```
 
@@ -60,7 +60,7 @@ The module needs Odoo Community or Enterprise 18.0 or 19.0, and no Python packag
 1. Get the code:
 
    ```bash
-   git clone --branch 19.0 https://github.com/Yosef-AlSabbah/odoo-standardized-responses.git
+   git clone --branch 18.0 https://github.com/Yosef-AlSabbah/odoo-standardized-responses.git
    ```
 
 2. Add the folder `odoo-standardized-responses` to `addons_path` in your Odoo configuration.
@@ -113,15 +113,14 @@ class ContactApi(http.Controller):
         return StandardResponse.success(serialize(contact, CONTACT_FIELDS)[0], "Contact created", status_code=201)
 ```
 
-To try it, install `standardized_responses_example`, create an API key in your user preferences (**Security**, then
-**Add API Key**) and call the route:
+To try it, install `standardized_responses_example`, create an API key in your user preferences (**Account Security**,
+then **New API Key**) and call the route:
 
 ```bash
 curl -H "Authorization: Bearer YOUR_API_KEY" "http://localhost:8069/api/contacts?page_size=2"
 ```
 
-If the server has several databases, Odoo must know which one to use: set `dbfilter`, or on Odoo 19 send the
-`X-Odoo-Database` header.
+If the server has several databases, Odoo must know which one to use: set `dbfilter`.
 
 ## The format
 

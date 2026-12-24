@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: odoo/odoo
-          ref: "19.0"
+          ref: "18.0"
           path: odoo
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -83,7 +83,7 @@ jobs:
           sudo apt-get install -y -qq libldap-dev libpq-dev libsasl2-dev
           pip install -r odoo/requirements.txt setuptools
       - name: Install the modules
-        run: python $ODOO --init="$INSTALL" --without-demo=True --stop-after-init --no-http
+        run: python $ODOO --init="$INSTALL" --without-demo=all --stop-after-init --no-http
         env:
           INSTALL: ${{ matrix.install }}
       - name: Run the tests
