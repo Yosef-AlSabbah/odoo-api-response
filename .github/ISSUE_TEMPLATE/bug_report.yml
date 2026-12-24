@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys and real data before you paste anything. Security problems go to the private form instead.
+  - type: dropdown
+    id: odoo
+    attributes:
+      label: Odoo version
+      options: ["19.0", "18.0"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Module version or commit
+      placeholder: 19.0.1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: controller
+    attributes:
+      label: Controller
+      description: The smallest route that shows the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Request and answer
+      description: For example a curl command and what it printed, with the status.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Odoo log
+      render: text

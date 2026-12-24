@@ -23,3 +23,10 @@ repos:
       - id: pylint_odoo
         args: [--rcfile=.pylintrc, --disable=missing-readme]
         exclude: ^scripts/
+  - repo: local
+    hooks:
+      - id: readme-example
+        name: README shows the code of the example module
+        entry: python scripts/check_readme.py
+        language: system
+        pass_filenames: false

@@ -1,0 +1,22 @@
+# Changelog
+
+The changes users will notice, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest follows
+[Semantic Versioning](https://semver.org).
+
+## Unreleased
+
+This will be 1.0.0, the first release.
+
+### Added
+
+- `api_route` to declare routes whose answers have the standard format.
+- `StandardResponse` and `ApiError` to choose messages, statuses, headers and error details.
+- Error answers for the exceptions of Odoo and Werkzeug, without internal details.
+- `paginate` and `resolve_page`, with a page size limit that can be set in the system parameters.
+- `serialize` to convert records, including related ones, to dictionaries of named fields.
+- JSON request bodies as arguments, and an error that names missing arguments.
+- Optional error codes for programs.
+- `X-Request-ID` header on every answer.
+- Arabic translation.
+- `base_api_response_example`, a small contacts API.
