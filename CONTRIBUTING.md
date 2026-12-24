@@ -1,0 +1,126 @@
+# Contributing
+
+Thank you for helping. This page says what to do before, during and after a change.
+
+## Before you start
+
+- Look for an [open issue](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues) about the same thing.
+- For anything larger than a small fix, open an issue first, so that nobody works for nothing.
+- By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+| You want to | Do this |
+| --- | --- |
+| Ask a question | Read [SUPPORT.md](SUPPORT.md) |
+| Report a bug | Open a [bug report](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues/new?template=bug_report.yml) |
+| Suggest a feature | Open a [feature request](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues/new?template=feature_request.yml) |
+| Report a security problem | Do not open an issue. Read [SECURITY.md](SECURITY.md) |
+| Fix a bug or the documentation | Open a pull request to `19.0` |
+| Add a translation | See [Translations](#translations) |
+
+## Setup
+
+You need Git, Python 3.12, PostgreSQL and the
+[source code of Odoo](https://www.odoo.com/documentation/19.0/administration/on_premise/source.html).
+
+```bash
+git clone --branch 19.0 https://github.com/YOUR_NAME/odoo-standardized-responses.git
+cd odoo-standardized-responses
+pip install -r requirements-dev.txt
+pre-commit install
+```
+
+## Checks before pushing
+
+```bash
+pre-commit run --all-files
+```
+
+This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
+`base_api_response_example`. If you change one of the two, copy it to the other.
+
+CI also runs CodeQL, a review of new dependencies and `pip-audit`. Do not write about a vulnerability in a public issue or
+pull request: read [SECURITY.md](SECURITY.md).
+
+## Testing
+
+Run this from the folder of Odoo, with a new database name:
+
+```bash
+./odoo-bin -d test_db --addons-path=addons,/path/to/odoo-standardized-responses \
+    -i test_base_api_response,base_api_response_example \
+    --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
+```
+
+The tests of a behaviour go in `test_base_api_response/tests`, and the routes they call in
+`test_base_api_response/controllers/main.py`. A bug fix needs a test that fails without it.
+
+## Rules of the code
+
+- Routes that did not opt in must behave exactly as without the module. `test_isolation.py` checks it.
+- Do not catch exceptions around the controller. Odoo needs them for the rollback and the retry.
+- The format follows [drf-standardized-responses](https://github.com/Yosef-AlSabbah/drf-standardized-responses). Do not
+  remove or rename a key. A new key must be optional.
+- Never send the text of an unexpected error, a model name or a record id that the controller did not choose to send.
+- Give every public module, class and function a docstring: what it does, the parameters, the return value, the
+  exceptions, and an example where it helps. Comments say why, not what.
+- Write messages for clients in English with `_lt("...")`, so that they can be translated.
+- Copy no code from Odoo Enterprise or from modules whose licence does not allow it.
+- Add a line to `CHANGELOG.md` under "Unreleased" when users will notice the change.
+
+## Translations
+
+The texts are in `base_api_response/i18n/base_api_response.pot`. Copy it to `xx.po`, where `xx` is the language
+code, and fill in the `msgstr` lines. When a text in the code changes, export the template again on Odoo 19:
+
+```bash
+./odoo-bin i18n export -c odoo.conf -d test_db base_api_response
+```
+
+## Branches and versions
+
+There is one branch per Odoo version, and `19.0` is the main one. Work on `19.0` first. A maintainer then applies the
+change to `18.0`, or you can offer that in a second pull request.
+
+The code of `base_api_response` is the same on both branches, apart from the version in the manifest. The other
+differences are:
+
+| | `19.0` | `18.0` |
+| --- | --- | --- |
+| Route type of JSON-RPC, in the tests | `type="jsonrpc"` | `type="json"` |
+| SQL constraints, in the tests | `models.Constraint` | `_sql_constraints` |
+| Names of the Odoo version and of the API key button in the README | Odoo 19 | Odoo 18 |
+| CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` and the module `auth_timeout` does not exist |
+
+Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
+client is a major version.
+
+## Pull requests
+
+- Keep one subject per pull request, and explain why the change is needed.
+- Sign off your commits with `git commit -s`. This certifies the
+  [Developer Certificate of Origin](https://developercertificate.org): that you wrote the change or may submit it.
+- All checks must pass. A maintainer reviews and merges.
+
+## Releasing
+
+For maintainers. Do this on `19.0` first, then on `18.0` with the version of that branch.
+
+1. Run `pre-commit autoupdate`, merge the open Dependabot updates, and check that CI passes on the branch.
+2. In a pull request, set the version in `base_api_response/__manifest__.py`. In `CHANGELOG.md`, replace
+   "Unreleased" with the version and the date, and remove the sentence about the coming release.
+3. After the merge, tag the commit and push the tag:
+
+   ```bash
+   git switch 19.0 && git pull
+   git tag -a 19.0.1.0.0 -m "19.0.1.0.0"
+   git push origin 19.0.1.0.0
+   ```
+
+4. On GitHub, create a release from the tag and paste the section of the changelog.
+5. On the Odoo Apps store, submit the repository with its branch. Publish only `base_api_response`: the test and
+   example modules are for developers. Check the store page, which comes from `static/description/index.html`.
+
+## Licence of contributions
+
+There is no contributor licence agreement. You keep the copyright of your work, and it is published under the licence of
+the project, [LGPL-3.0](LICENSE).

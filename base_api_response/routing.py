@@ -1,0 +1,46 @@
+"""Declare the routes that use the standard format."""
+
+from odoo.http import route
+
+from .dispatcher import ROUTE_TYPE
+
+
+def api_route(url=None, **routing):
+    """Declare a controller method whose answers use the standard format.
+
+    It is ``@http.route(type="standardized")`` and accepts the same options,
+    except ``type``. What changes compared with ``type="http"``:
+
+    * The method returns plain data, which becomes the ``data`` of a success
+      response. It can also return a :class:`~.responses.StandardResponse` or
+      any other response, for example a file, which is sent as it is.
+    * Exceptions become error responses, see
+      :func:`~.exceptions.describe_exception`.
+    * The keys of a JSON object in the request body are passed as arguments,
+      next to those of the query string and the path. The path wins over the
+      body, and the body wins over the query string.
+    * A missing required argument is answered with status 400.
+    * A response with an error status rolls back the changes in the database.
+    * No CSRF token is needed for a JSON body or with ``auth="bearer"``, which
+      other websites cannot send. Forms need one unless ``csrf=False``.
+
+    A module that extends the controller overrides the method in the usual way.
+    ``super()`` returns the plain data, not a response.
+
+    :param url: one or several paths. Leave it out when overriding a method.
+    :type url: str or list[str] or None
+    :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
+        ``methods``, ``cors``, ``csrf`` and ``readonly``.
+    :return: the decorator.
+    :raise TypeError: if ``type`` is given.
+
+    Example::
+
+        class PartnerApi(http.Controller):
+            @api_route("/api/ping", auth="public", methods=["GET"])
+            def ping(self):
+                return {"pong": True}
+    """
+    if "type" in routing:
+        raise TypeError("api_route() sets the route type itself.")
+    return route(url, type=ROUTE_TYPE, **routing)

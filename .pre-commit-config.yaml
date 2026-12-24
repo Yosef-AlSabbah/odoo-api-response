@@ -1,0 +1,32 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-xml
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: ^(LICENSE|COPYING)$|\.pot?$
+      - id: trailing-whitespace
+        exclude: ^(LICENSE|COPYING)$|\.pot?$
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/OCA/pylint-odoo
+    rev: v10.1.0
+    hooks:
+      - id: pylint_odoo
+        args: [--rcfile=.pylintrc, --disable=missing-readme]
+        exclude: ^scripts/
+  - repo: local
+    hooks:
+      - id: readme-example
+        name: README shows the code of the example module
+        entry: python scripts/check_readme.py
+        language: system
+        pass_filenames: false
