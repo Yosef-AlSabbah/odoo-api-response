@@ -12,6 +12,7 @@ from typing import NamedTuple
 import psycopg2
 from werkzeug.exceptions import HTTPException
 
+from odoo import exceptions
 from odoo.exceptions import AccessDenied, AccessError, MissingError, RedirectWarning, UserError, ValidationError
 from odoo.http import SessionExpiredException, request
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -23,6 +24,12 @@ _lt = LazyTranslate(__name__)
 
 # The key Django REST Framework uses for errors that belong to no single field.
 NON_FIELD_ERRORS = "non_field_errors"
+
+# What Odoo raises when it gives up retrying. Odoo 18 does not have ConcurrencyError.
+CONCURRENCY_ERRORS = (
+    *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY,
+    *filter(None, [getattr(exceptions, "ConcurrencyError", None)]),
+)
 
 VALIDATION_FAILED = _lt("Validation failed")
 ACCESS_DENIED = _lt("Access denied")
@@ -162,7 +169,7 @@ def describe_exception(exc):
             return ErrorDetails(str(exc.args[0]), status_code=422)
         case HTTPException():
             return _describe_http_exception(exc)
-        case _ if isinstance(exc, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+        case _ if isinstance(exc, CONCURRENCY_ERRORS):
             return _generic(503)
     return _generic(500)
 

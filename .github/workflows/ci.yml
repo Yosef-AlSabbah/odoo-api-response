@@ -38,8 +38,8 @@ jobs:
           - name: Tests
             install: test_standardized_responses,standardized_responses_example
             tags: /test_standardized_responses,/standardized_responses_example
-          - name: Tests with Website
-            install: website,test_standardized_responses,standardized_responses_example
+          - name: Tests with Website and session timeouts
+            install: website,auth_timeout,test_standardized_responses,standardized_responses_example
             tags: /test_standardized_responses,/standardized_responses_example,/http_routing
           - name: Odoo's own HTTP tests with the module installed
             install: test_http,standardized_responses

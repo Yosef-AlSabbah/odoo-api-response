@@ -68,3 +68,30 @@ class TestIsolation(ApiCase):
         self.login()
         response = self.call("POST", "/web/session/get_session_info", json={"jsonrpc": "2.0", "params": {}})
         self.assertEqual(response.json()["result"]["uid"], self.user.id)
+
+    def assertPage(self, response, status=200):
+        """Check that the answer is an ordinary HTML page."""
+        self.assertEqual(response.status_code, status, response.text[:500])
+        self.assertTrue(response.headers["Content-Type"].startswith("text/html"))
+        self.assertIn("<html", response.text)
+        self.assertNotIn("X-Request-ID", response.headers)
+
+    @mute_logger("odoo.http")
+    def test_report(self):
+        self.authenticate("admin", "admin")
+        module = self.env.ref("base.module_base")
+        self.assertPage(self.call("GET", f"/report/html/base.report_irmodulereference/{module.id}"))
+        response = self.call("GET", "/report/html/base.no_such_report/1")
+        self.assertGreaterEqual(response.status_code, 400)
+        self.assertTrue(response.headers["Content-Type"].startswith("text/html"))
+
+    @mute_logger("odoo.http")
+    def test_website_and_portal(self):
+        """Website replaces error pages at the place where this module formats errors."""
+        if self.env["ir.module.module"]._get("website").state != "installed":
+            self.skipTest("Website is not installed")
+        self.assertPage(self.call("GET", "/"))
+        self.assertPage(self.call("GET", "/no-such-page"), 404)
+        self.assertIn("/web/login", self.call("GET", "/my").headers["Location"])
+        self.login()
+        self.assertPage(self.call("GET", "/my"))
