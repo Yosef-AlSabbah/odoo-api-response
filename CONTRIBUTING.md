@@ -36,7 +36,7 @@ pre-commit run --all-files
 ```
 
 This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
-`standardized_responses_example`. If you change one of the two, copy it to the other.
+`base_api_response_example`. If you change one of the two, copy it to the other.
 
 ## Testing
 
@@ -44,12 +44,12 @@ Run this from the folder of Odoo, with a new database name:
 
 ```bash
 ./odoo-bin -d test_db --addons-path=addons,/path/to/odoo-standardized-responses \
-    -i test_standardized_responses,standardized_responses_example \
-    --test-tags /test_standardized_responses,/standardized_responses_example --stop-after-init
+    -i test_base_api_response,base_api_response_example \
+    --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
 ```
 
-The tests of a behaviour go in `test_standardized_responses/tests`, and the routes they call in
-`test_standardized_responses/controllers/main.py`. A bug fix needs a test that fails without it.
+The tests of a behaviour go in `test_base_api_response/tests`, and the routes they call in
+`test_base_api_response/controllers/main.py`. A bug fix needs a test that fails without it.
 
 ## Rules of the code
 
@@ -66,11 +66,11 @@ The tests of a behaviour go in `test_standardized_responses/tests`, and the rout
 
 ## Translations
 
-The texts are in `standardized_responses/i18n/standardized_responses.pot`. Copy it to `xx.po`, where `xx` is the language
+The texts are in `base_api_response/i18n/base_api_response.pot`. Copy it to `xx.po`, where `xx` is the language
 code, and fill in the `msgstr` lines. When a text in the code changes, export the template again on Odoo 19:
 
 ```bash
-./odoo-bin i18n export -c odoo.conf -d test_db standardized_responses
+./odoo-bin i18n export -c odoo.conf -d test_db base_api_response
 ```
 
 ## Branches and versions
@@ -78,7 +78,7 @@ code, and fill in the `msgstr` lines. When a text in the code changes, export th
 There is one branch per Odoo version, and `19.0` is the main one. Work on `19.0` first. A maintainer then applies the
 change to `18.0`, or you can offer that in a second pull request.
 
-The code of `standardized_responses` is the same on both branches, apart from the version in the manifest. The other
+The code of `base_api_response` is the same on both branches, apart from the version in the manifest. The other
 differences are:
 
 | | `19.0` | `18.0` |
@@ -103,7 +103,7 @@ client is a major version.
 For maintainers. Do this on `19.0` first, then on `18.0` with the version of that branch.
 
 1. Check that CI passes on the branch.
-2. In a pull request, set the version in `standardized_responses/__manifest__.py`. In `CHANGELOG.md`, replace
+2. In a pull request, set the version in `base_api_response/__manifest__.py`. In `CHANGELOG.md`, replace
    "Unreleased" with the version and the date, and remove the sentence about the coming release.
 3. After the merge, tag the commit and push the tag:
 
@@ -114,7 +114,7 @@ For maintainers. Do this on `19.0` first, then on `18.0` with the version of tha
    ```
 
 4. On GitHub, create a release from the tag and paste the section of the changelog.
-5. On the Odoo Apps store, submit the repository with its branch. Publish only `standardized_responses`: the test and
+5. On the Odoo Apps store, submit the repository with its branch. Publish only `base_api_response`: the test and
    example modules are for developers. Check the store page, which comes from `static/description/index.html`.
 
 ## Licence of contributions

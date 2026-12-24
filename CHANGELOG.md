@@ -19,4 +19,4 @@ This will be 1.0.0, the first release.
 - Optional error codes for programs.
 - `X-Request-ID` header on every answer.
 - Arabic translation.
-- `standardized_responses_example`, a small contacts API.
+- `base_api_response_example`, a small contacts API.
