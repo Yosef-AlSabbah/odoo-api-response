@@ -33,7 +33,7 @@ ignore = [
 "__manifest__.py" = ["B018", "D100"]
 # The names of tests and of test routes say what they do.
 "**/tests/*" = ["D100", "D102", "RUF001"]
-"test_base_api_response/controllers/*" = ["D102"]
+"**/test_base_api_response/controllers/*" = ["D102"]
 
 [tool.ruff.lint.isort]
 known-third-party = ["psycopg2", "werkzeug"]
