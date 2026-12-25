@@ -15,16 +15,16 @@ updates:
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /
+    directory: /.github
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /
+    directory: /.github
     target-branch: "20.0"
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /
+    directory: /.github
     target-branch: "18.0"
     schedule:
       interval: monthly
