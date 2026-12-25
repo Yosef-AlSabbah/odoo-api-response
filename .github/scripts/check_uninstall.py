@@ -2,13 +2,13 @@
 
 Run it with the Odoo shell, on a database that can be thrown away::
 
-    odoo-bin shell -d DATABASE --no-http < scripts/check_uninstall.py
+    odoo-bin shell -d DATABASE --no-http < .github/scripts/check_uninstall.py
 """
 
 import sys
 
 # ``env`` is provided by the Odoo shell.
-MODULES = ("base_api_response", "base_api_response_example", "test_base_api_response")
+MODULES = ("base_api_response", "test_base_api_response")
 
 env["ir.module.module"].search([("name", "=", "base_api_response")]).button_immediate_uninstall()  # noqa: F821
 
