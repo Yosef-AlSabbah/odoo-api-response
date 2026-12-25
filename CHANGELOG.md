@@ -6,7 +6,9 @@ Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest fol
 
 ## Unreleased
 
-This will be 1.0.0, the first release.
+## 18.0.1.0.0 - 2026-12-25
+
+The first release.
 
 ### Added
 
