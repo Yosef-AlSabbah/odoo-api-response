@@ -13,7 +13,7 @@ Only the latest version of each branch gets fixes.
 ## Report a problem
 
 Please do not open a public issue. Use the
-[private report form](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/security/advisories/new). Only the
+[private report form](https://github.com/Yosef-AlSabbah/odoo-api-response/security/advisories/new). Only the
 maintainers can read it.
 
 Include the versions of Odoo and of the module, a small controller that shows the problem, the request and the answer.
