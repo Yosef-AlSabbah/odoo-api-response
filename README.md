@@ -1,6 +1,6 @@
 # Odoo Standardized Responses
 
-[![CI](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml?query=branch%3A20.0)
+[![CI](https://github.com/Yosef-AlSabbah/odoo-api-response/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/Yosef-AlSabbah/odoo-api-response/actions/workflows/ci.yml?query=branch%3A20.0)
 [![Licence: LGPL-3](https://img.shields.io/badge/licence-LGPL--3-blue.svg)](LICENSE)
 
 An Odoo module for developers who write HTTP API routes. Your controller returns plain data or raises an exception, and
@@ -60,10 +60,10 @@ The module needs Odoo Community or Enterprise 18.0, 19.0 or 20.0, and no Python 
 1. Get the code:
 
    ```bash
-   git clone --branch 20.0 https://github.com/Yosef-AlSabbah/odoo-standardized-responses.git
+   git clone --branch 20.0 https://github.com/Yosef-AlSabbah/odoo-api-response.git
    ```
 
-2. Add the folder `odoo-standardized-responses` to `addons_path` in your Odoo configuration.
+2. Add the folder `odoo-api-response` to `addons_path` in your Odoo configuration.
 3. Add `"base_api_response"` to `depends` in the manifest of the module that has your controllers. Odoo then
    installs it together with your module.
 
@@ -327,7 +327,7 @@ The answers are the same on all of them. The module uses nothing that is only in
 ## Testing
 
 ```bash
-odoo-bin -d test_db --addons-path=addons,/path/to/odoo-standardized-responses \
+odoo-bin -d test_db --addons-path=addons,/path/to/odoo-api-response \
     -i test_base_api_response,base_api_response_example \
     --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
 ```
