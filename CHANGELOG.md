@@ -6,6 +6,10 @@ Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest fol
 
 ## Unreleased
 
+### Changed
+
+- The repository holds one module, `base_api_response`. The example moved to the README, and the tests to `.github`.
+
 ## 18.0.1.0.0 - 2026-12-25
 
 The first release.

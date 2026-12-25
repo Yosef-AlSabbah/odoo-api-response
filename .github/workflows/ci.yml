@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r .github/requirements-dev.txt
       - run: pre-commit run --all-files --show-diff-on-failure
 
   test:
@@ -36,11 +36,11 @@ jobs:
       matrix:
         include:
           - name: Tests
-            install: test_base_api_response,base_api_response_example
-            tags: /test_base_api_response,/base_api_response_example
+            install: test_base_api_response
+            tags: /test_base_api_response
           - name: Tests with Website
-            install: website,test_base_api_response,base_api_response_example
-            tags: /test_base_api_response,/base_api_response_example
+            install: website,test_base_api_response
+            tags: /test_base_api_response
           - name: Odoo's own HTTP tests with the module installed
             install: test_http,base_api_response
             tags: /test_http
@@ -60,7 +60,7 @@ jobs:
       PGPASSWORD: odoo
       ODOO: >-
         odoo/odoo-bin --database=test --db_host=localhost --db_user=odoo --db_password=odoo
-        --addons-path=odoo/addons,odoo/odoo/addons,modules
+        --addons-path=odoo/addons,odoo/odoo/addons,modules,modules/.github/test_addons
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,4 +93,4 @@ jobs:
       - name: Upgrade the module
         run: python $ODOO --update=base_api_response --stop-after-init --no-http
       - name: Uninstall the module
-        run: python odoo/odoo-bin shell ${ODOO#odoo/odoo-bin } --no-http < modules/scripts/check_uninstall.py
+        run: python odoo/odoo-bin shell ${ODOO#odoo/odoo-bin } --no-http < modules/.github/scripts/check_uninstall.py

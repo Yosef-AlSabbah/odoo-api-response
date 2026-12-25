@@ -1,5 +1,6 @@
 from . import (
     common,
+    test_contacts,
     test_database,
     test_errors,
     test_isolation,
