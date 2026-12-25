@@ -79,10 +79,10 @@ code, and fill in the `msgstr` lines. When a text in the code changes, export th
 ## Branches and versions
 
 There is one branch per Odoo version, and `19.0` is the main one. Work on `19.0` first. A maintainer then applies the
-change to `18.0`, or you can offer that in a second pull request.
+change to `20.0` and `18.0`, or you can offer that in more pull requests.
 
-The code of `base_api_response` is the same on both branches, apart from the version in the manifest. The other
-differences are:
+The code of `base_api_response` is the same on `19.0` and `18.0`, apart from the version in the manifest. The other
+differences between those two are:
 
 | | `19.0` | `18.0` |
 | --- | --- | --- |
@@ -90,6 +90,16 @@ differences are:
 | SQL constraints, in the tests | `models.Constraint` | `_sql_constraints` |
 | Names of the Odoo version and of the API key button in the README | Odoo 19 | Odoo 18 |
 | CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` and the module `auth_timeout` does not exist |
+
+Odoo 20 changed what the module builds on, so `20.0` also differs in the code:
+
+| | `20.0` | `19.0` |
+| --- | --- | --- |
+| Imports | `odoo.http.dispatcher`, `odoo.http.router`, `odoo.http.session`, `odoo.sql_db` | `odoo.http`, `odoo.service.model` |
+| System parameters | `get_str()` | `get_param()` |
+| Binary fields | `BinaryValue`, and a dictionary from `read()` | base64 text |
+| `auth="bearer"` | needs `bearer_scope`, and API keys can be read-only | |
+| Access rights, in the tests | `ir.access.csv` | `ir.model.access.csv` and record rules |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
 client is a major version.
@@ -103,7 +113,7 @@ client is a major version.
 
 ## Releasing
 
-For maintainers. Do this on `19.0` first, then on `18.0` with the version of that branch.
+For maintainers. Do this on `19.0` first, then on `20.0` and `18.0` with the version of that branch.
 
 1. Run `pre-commit autoupdate`, merge the open Dependabot updates, and check that CI passes on the branch.
 2. In a pull request, set the version in `base_api_response/__manifest__.py`. In `CHANGELOG.md`, replace
