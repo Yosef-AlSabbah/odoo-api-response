@@ -6,14 +6,14 @@ Thank you for helping. This page says what to do before, during and after a chan
 
 - Look for an [open issue](https://github.com/Yosef-AlSabbah/odoo-api-response/issues) about the same thing.
 - For anything larger than a small fix, open an issue first, so that nobody works for nothing.
-- By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+- By taking part you agree to the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
 
 | You want to | Do this |
 | --- | --- |
-| Ask a question | Read [SUPPORT.md](SUPPORT.md) |
+| Ask a question | Read [SUPPORT.md](.github/SUPPORT.md) |
 | Report a bug | Open a [bug report](https://github.com/Yosef-AlSabbah/odoo-api-response/issues/new?template=bug_report.yml) |
 | Suggest a feature | Open a [feature request](https://github.com/Yosef-AlSabbah/odoo-api-response/issues/new?template=feature_request.yml) |
-| Report a security problem | Do not open an issue. Read [SECURITY.md](SECURITY.md) |
+| Report a security problem | Do not open an issue. Read [SECURITY.md](.github/SECURITY.md) |
 | Fix a bug or the documentation | Open a pull request to `19.0` |
 | Add a translation | See [Translations](#translations) |
 
@@ -25,7 +25,7 @@ You need Git, Python 3.12, PostgreSQL and the
 ```bash
 git clone --branch 19.0 https://github.com/YOUR_NAME/odoo-api-response.git
 cd odoo-api-response
-pip install -r requirements-dev.txt
+pip install -r .github/requirements-dev.txt
 pre-commit install
 ```
 
@@ -36,23 +36,23 @@ pre-commit run --all-files
 ```
 
 This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
-`base_api_response_example`. If you change one of the two, copy it to the other.
+`.github/test_addons/test_base_api_response/controllers/contacts.py`. If you change one of the two, copy it to the other.
 
 CI also runs CodeQL, a review of new dependencies and `pip-audit`. Do not write about a vulnerability in a public issue or
-pull request: read [SECURITY.md](SECURITY.md).
+pull request: read [SECURITY.md](.github/SECURITY.md).
 
 ## Testing
 
 Run this from the folder of Odoo, with a new database name:
 
 ```bash
-./odoo-bin -d test_db --addons-path=addons,/path/to/odoo-api-response \
-    -i test_base_api_response,base_api_response_example \
-    --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
+./odoo-bin -d test_db \
+    --addons-path=addons,/path/to/odoo-api-response,/path/to/odoo-api-response/.github/test_addons \
+    -i test_base_api_response --test-tags /test_base_api_response --stop-after-init
 ```
 
-The tests of a behaviour go in `test_base_api_response/tests`, and the routes they call in
-`test_base_api_response/controllers/main.py`. A bug fix needs a test that fails without it.
+The tests are a module of their own, `.github/test_addons/test_base_api_response`, because they need routes and a model.
+The tests of a behaviour go in its `tests` folder, and the routes they call in `controllers/main.py`. A bug fix needs a test that fails without it.
 
 ## Rules of the code
 

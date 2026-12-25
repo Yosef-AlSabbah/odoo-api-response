@@ -1,7 +1,7 @@
 # Support
 
-- **How do I use it?** The [README](README.md) covers the whole module, and every public function has a docstring with an
-  example. `base_api_response_example` is a small API to copy from.
+- **How do I use it?** The [README](../README.md) covers the whole module, and every public function has a docstring with an
+  example. The README has a small API to copy from.
 - **It does not work as described.** Open a
   [bug report](https://github.com/Yosef-AlSabbah/odoo-api-response/issues/new?template=bug_report.yml).
 - **I have a question or an idea.** Open a
