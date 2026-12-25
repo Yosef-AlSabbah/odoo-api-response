@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security problem
-    url: https://github.com/Yosef-AlSabbah/odoo-standardized-responses/security/advisories/new
+    url: https://github.com/Yosef-AlSabbah/odoo-api-response/security/advisories/new
     about: Please report security problems in private, not in an issue.
   - name: Ask about Odoo itself
     url: https://www.odoo.com/forum/help-1
