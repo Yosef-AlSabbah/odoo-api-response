@@ -124,9 +124,13 @@ class TestApi(http.Controller):
     def user(self):
         return request.env.user.login
 
-    @api_route("/test_api/bearer", auth="bearer", methods=["GET", "POST"])
+    @api_route("/test_api/bearer", auth="bearer", bearer_scope="rpc", methods=["GET", "POST"])
     def bearer(self):
         return request.env.user.login
+
+    @api_route("/test_api/bearer/tags", auth="bearer", bearer_scope="rpc", methods=["POST"])
+    def create_tag(self, name):
+        return request.env["test.api.response.tag"].create({"name": name}).name
 
     @api_route("/test_api/cors", auth="user", methods=["GET"], cors="*")
     def cors(self):

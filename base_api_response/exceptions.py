@@ -12,10 +12,18 @@ from typing import NamedTuple
 import psycopg2
 from werkzeug.exceptions import HTTPException
 
-from odoo import exceptions
-from odoo.exceptions import AccessDenied, AccessError, MissingError, RedirectWarning, UserError, ValidationError
-from odoo.http import SessionExpiredException, request
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.exceptions import (
+    AccessDenied,
+    AccessError,
+    ConcurrencyError,
+    MissingError,
+    RedirectWarning,
+    UserError,
+    ValidationError,
+)
+from odoo.http import request
+from odoo.http.session import SessionExpiredException
+from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools.translate import LazyTranslate
 
 from .responses import DEFAULT_ERROR_MESSAGE
@@ -25,11 +33,8 @@ _lt = LazyTranslate(__name__)
 # The key Django REST Framework uses for errors that belong to no single field.
 NON_FIELD_ERRORS = "non_field_errors"
 
-# What Odoo raises when it gives up retrying. Odoo 18 does not have ConcurrencyError.
-CONCURRENCY_ERRORS = (
-    *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY,
-    *filter(None, [getattr(exceptions, "ConcurrencyError", None)]),
-)
+# What Odoo raises when it gives up retrying.
+CONCURRENCY_ERRORS = (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)
 
 VALIDATION_FAILED = _lt("Validation failed")
 ACCESS_DENIED = _lt("Access denied")
@@ -140,6 +145,7 @@ def describe_exception(exc):
     ``RedirectWarning``             422     its own, without the action
     werkzeug ``HTTPException``      its own its own, unless it is the default
     database concurrency failure    503     generic
+    write with a read-only API key  403     generic
     anything else                   500     generic
     ==============================  ======  ===================================
 
@@ -171,6 +177,9 @@ def describe_exception(exc):
             return _describe_http_exception(exc)
         case _ if isinstance(exc, CONCURRENCY_ERRORS):
             return _generic(503)
+        case psycopg2.errors.ReadOnlySqlTransaction() if request.bearer_readonly:
+            # With other keys this is a fault of the server, such as a database that is in recovery.
+            return _generic(403)
     return _generic(500)
 
 

@@ -56,14 +56,13 @@ class TestSerialization(TransactionCase):
                 "done": True,
                 "day": "2025-01-31",
                 "moment": "2025-01-31 08:30:00",
-                "content": content,
+                "content": content.decode(),
                 "tag_ids": tags.ids,
             }
         )
         child = self.Item.create({"name": "Child", "parent_id": item.id})
         names = ["name", "price", "done", "day", "moment", "content", "parent_id", "child_ids", "tag_ids"]
-        # A size would replace the content if the caller's context leaked in.
-        rows = json.loads(dumps(serialize((item + child).with_context(bin_size=True), names)))
+        rows = json.loads(dumps(serialize(item + child, names)))
         self.assertEqual(
             rows,
             [
@@ -91,6 +90,11 @@ class TestSerialization(TransactionCase):
                 },
             ],
         )
+
+    def test_value_of_a_binary_field(self):
+        item = self.Item.create({"name": "Item", "content": "AP8="})
+        child = self.Item.create({"name": "Child"})
+        self.assertEqual(json.loads(dumps([item.content, child.content])), ["AP8=", None])
 
     def test_nested_fields(self):
         tags = self.env["test.api.response.tag"].create([{"name": "A"}, {"name": "B"}])

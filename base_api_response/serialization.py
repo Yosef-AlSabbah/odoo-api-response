@@ -6,7 +6,8 @@ Value                       JSON
 ``datetime``                ISO 8601 in UTC, ``"2025-01-31T08:30:00Z"``
 ``date``, ``time``          ISO 8601, ``"2025-01-31"``, ``"08:30:00"``
 ``Decimal``, ``UUID``       string
-``bytes``                   the ASCII text it holds (binary fields hold base64)
+binary field                base64 text
+``bytes``                   the ASCII text it holds
 empty field                 ``null`` (``false`` only for boolean fields)
 many2one field              id or ``null``
 one2many, many2many field   list of ids
@@ -24,6 +25,7 @@ from uuid import UUID
 from odoo.exceptions import MissingError
 from odoo.models import BaseModel
 from odoo.tools import lazy
+from odoo.tools.binary import BinaryValue
 from odoo.tools.translate import LazyGettext
 
 from .translation import translate
@@ -62,6 +64,8 @@ def json_default(value):
         return value.isoformat()
     if isinstance(value, (Decimal, UUID)):
         return str(value)
+    if isinstance(value, BinaryValue):
+        return value.to_base64() if value else None
     if isinstance(value, bytes):
         try:
             return value.decode("ascii")
@@ -114,8 +118,6 @@ def serialize(records, fields):
         # [{"id": 7, "name": "Azure", "country_id": {"code": "US", "name": "United States"}}]
     """
     plain, nested = _split_fields(records, fields)
-    # Binary fields return their size instead of their content under this key.
-    records = records.with_context(bin_size=False)
     names = [*plain, *nested]
     rows = records.read(names, load=None)
     if len(rows) != len(records):
@@ -160,11 +162,14 @@ def _split_fields(records, fields):
 
 
 def _field_value(field, value):
-    """Replace the ``False`` that Odoo uses for empty fields with ``None``.
+    """Return the value to expose for a field.
+
+    ``None`` replaces the ``False`` that Odoo uses for empty fields, and the
+    content replaces the dictionary that Odoo returns for binary fields.
 
     :param odoo.fields.Field field: the field the value comes from.
     :param value: the value returned by ``read()``.
     """
     if value is False and field.type != "boolean":
         return None
-    return value
+    return value["content"] if field.type == "binary" else value

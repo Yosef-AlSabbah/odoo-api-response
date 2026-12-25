@@ -1,6 +1,6 @@
 # Odoo Standardized Responses
 
-[![CI](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml/badge.svg?branch=19.0)](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml?query=branch%3A19.0)
+[![CI](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/actions/workflows/ci.yml?query=branch%3A20.0)
 [![Licence: LGPL-3](https://img.shields.io/badge/licence-LGPL--3-blue.svg)](LICENSE)
 
 An Odoo module for developers who write HTTP API routes. Your controller returns plain data or raises an exception, and
@@ -16,7 +16,7 @@ This is an independent project. It is not affiliated with or endorsed by Odoo S.
 An ordinary Odoo route:
 
 ```python
-@http.route("/api/contacts/<int:contact_id>", type="http", auth="bearer", methods=["GET"])
+@http.route("/api/contacts/<int:contact_id>", type="http", auth="bearer", bearer_scope="rpc", methods=["GET"])
 def get_contact(self, contact_id):
     contact = request.env["res.partner"].browse(contact_id)
     return request.make_json_response({"id": contact.id, "name": contact.name})
@@ -35,7 +35,7 @@ It answers JSON when all goes well, and an HTML page when it does not. For a con
 The same route with this module:
 
 ```python
-@api_route("/api/contacts/<int:contact_id>", auth="bearer", methods=["GET"])
+@api_route("/api/contacts/<int:contact_id>", auth="bearer", bearer_scope="rpc", methods=["GET"])
 def get_contact(self, contact_id):
     contact = request.env["res.partner"].browse(contact_id)
     return serialize(contact, ["id", "name"])[0]
@@ -55,12 +55,12 @@ And status 404 for the deleted contact, without the model and the ids:
 
 ## Install
 
-The module needs Odoo Community or Enterprise 18.0 or 19.0, and no Python packages. Use the branch of your Odoo version.
+The module needs Odoo Community or Enterprise 18.0, 19.0 or 20.0, and no Python packages. Use the branch of your Odoo version.
 
 1. Get the code:
 
    ```bash
-   git clone --branch 19.0 https://github.com/Yosef-AlSabbah/odoo-standardized-responses.git
+   git clone --branch 20.0 https://github.com/Yosef-AlSabbah/odoo-standardized-responses.git
    ```
 
 2. Add the folder `odoo-standardized-responses` to `addons_path` in your Odoo configuration.
@@ -87,12 +87,12 @@ CONTACT_FIELDS = ["id", "name", "email", {"country_id": ["code", "name"]}]
 class ContactApi(http.Controller):
     """Contacts, with the rights of the user who owns the API key."""
 
-    @api_route("/api/contacts", auth="bearer", methods=["GET"], readonly=True)
+    @api_route("/api/contacts", auth="bearer", bearer_scope="rpc", methods=["GET"], readonly=True)
     def list_contacts(self):
         """Return one page of contacts: ``?page=2&page_size=20``."""
         return paginate(request.env["res.partner"], [], CONTACT_FIELDS)
 
-    @api_route("/api/contacts/<int:contact_id>", auth="bearer", methods=["GET"], readonly=True)
+    @api_route("/api/contacts/<int:contact_id>", auth="bearer", bearer_scope="rpc", methods=["GET"], readonly=True)
     def get_contact(self, contact_id):
         """Return one contact.
 
@@ -104,7 +104,7 @@ class ContactApi(http.Controller):
             raise ApiError("Contact not found", status_code=404)
         return serialize(contact, CONTACT_FIELDS)[0]
 
-    @api_route("/api/contacts", auth="bearer", methods=["POST"])
+    @api_route("/api/contacts", auth="bearer", bearer_scope="rpc", methods=["POST"])
     def create_contact(self, name, email=None):
         """Create a contact from a JSON body such as ``{"name": "Azure"}``."""
         if email and "@" not in email:
@@ -114,13 +114,13 @@ class ContactApi(http.Controller):
 ```
 
 To try it, install `base_api_response_example`, create an API key in your user preferences (**Security**, then
-**Add API Key**) and call the route:
+**Create API Key**) and call the route:
 
 ```bash
 curl -H "Authorization: Bearer YOUR_API_KEY" "http://localhost:8069/api/contacts?page_size=2"
 ```
 
-If the server has several databases, Odoo must know which one to use: set `dbfilter`, or on Odoo 19 send the
+If the server has several databases, Odoo must know which one to use: set `dbfilter`, or send the
 `X-Odoo-Database` header.
 
 ## The format
@@ -226,6 +226,7 @@ Do not catch exceptions to format them. Let them reach Odoo, which rolls back th
 | `MissingError` | 404 | "Not found" |
 | `UserError`, `RedirectWarning` | 422 | its own |
 | Werkzeug exceptions, such as `NotFound` or `Conflict` | their own | their own, or a generic one |
+| A write with a read-only API key | 403 | "You do not have permission to perform this action" |
 | Wrong HTTP method | 405 | "Method not allowed", with the `Allow` header |
 | Concurrent updates, after the retries of Odoo | 503 | "Service temporarily unavailable, please try again" |
 | Anything else | 500 | "Internal server error" |
@@ -287,6 +288,8 @@ There is nothing to configure. To change a default, turn on the developer mode a
 The module adds no login method. Use what Odoo offers in `auth`:
 
 - `auth="bearer"` for other systems: the client sends an Odoo API key, and the request runs as the owner of the key.
+  Odoo 20 requires `bearer_scope` as well. `"rpc"` accepts the keys that users create in their preferences. A read-only key
+  gets status 403 when the controller writes.
 - `auth="user"` for pages of the same site, with the session cookie.
 - `auth="public"` for everyone, with the rights of the public user.
 
@@ -308,15 +311,16 @@ language is installed. English and Arabic are included.
 
 | Odoo | Branch | Tested with |
 | --- | --- | --- |
+| 20.0 Community | `20.0` | Python 3.12, PostgreSQL 16 |
 | 19.0 Community | `19.0` | Python 3.12, PostgreSQL 16 |
 | 18.0 Community | `18.0` | Python 3.12, PostgreSQL 16 |
 
-The answers are the same on both. The module uses nothing that is only in Enterprise, and has not been tested with it.
+The answers are the same on all of them. The module uses nothing that is only in Enterprise, and has not been tested with it.
 
 ## Limits
 
 - Only `api_route` routes are formatted. A URL that matches no route gets the usual 404 page of Odoo.
-- The module does not change JSON-RPC routes, the external API or the JSON-2 API of Odoo 19.
+- The module does not change JSON-RPC routes, the external API or the JSON-2 API of Odoo 19 and later.
 - Streaming and files are sent as they are, without the format.
 - It does not document your routes. There is no OpenAPI output yet.
 

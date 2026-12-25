@@ -9,7 +9,7 @@ body:
     id: odoo
     attributes:
       label: Odoo version
-      options: ["19.0", "18.0"]
+      options: ["20.0", "19.0", "18.0"]
     validations:
       required: true
   - type: input
