@@ -44,7 +44,7 @@ class TestErrors(ApiCase):
     @mute_logger("odoo.http", "odoo.sql_db", DISPATCHER_LOGGER)
     def test_codes_for_every_error(self):
         """The setting adds codes. The last case leaves a transaction that cannot be read from."""
-        self.env["ir.config_parameter"].sudo().set_param("base_api_response.error_codes", "True")
+        self.env["ir.config_parameter"].sudo().set_str("base_api_response.error_codes", "True")
         cases = {
             "api_subclass": "out_of_stock",
             "api": "conflict",
@@ -60,7 +60,7 @@ class TestErrors(ApiCase):
         }
         for name, code in cases.items():
             with self.subTest(name):
-                self.env.registry.clear_cache()
+                self.env.transaction.invalidate_ormcache()
                 self.assertEqual(self.call("GET", f"/test_api/raise/{name}").json()["code"], code)
         self.assertEqual(self.call("DELETE", "/test_api/data").json()["code"], "method_not_allowed")
         self.assertEqual(self.call("GET", "/test_api/required").json()["code"], "validation_error")
@@ -125,13 +125,29 @@ class TestErrors(ApiCase):
         response = self.call("GET", "/test_api/bearer", headers={"Authorization": "Bearer wrong"})
         self.assertError(response, 401, "Invalid apikey")
 
-        key = self.env["res.users.apikeys"].with_user(self.user).sudo()._generate(None, "test", None)
+        key = self.env["res.users.apikeys"].with_user(self.user).sudo()._generate("rpc", "test", None)
         headers = {"Authorization": f"Bearer {key}"}
         self.assertSuccess(self.call("GET", "/test_api/bearer", headers=headers), "sr_user")
         # No CSRF token is needed: another website cannot send this header.
         self.assertSuccess(self.call("POST", "/test_api/bearer", headers=headers), "sr_user")
 
-    @mute_logger("odoo.http", "odoo.addons.base.models.ir_rule", "odoo.addons.base.models.ir_model")
+    @mute_logger("odoo.http", "odoo.addons.base.models.ir_http")
+    def test_bearer_scope(self):
+        key = self.env["res.users.apikeys"].with_user(self.user).sudo()._generate("other", "test", None)
+        response = self.call("GET", "/test_api/bearer", headers={"Authorization": f"Bearer {key}"})
+        self.assertError(response, 401, "Invalid apikey")
+
+    @mute_logger("odoo.http", "odoo.sql_db")
+    def test_readonly_key(self):
+        """The key can read, and a write is refused as a missing permission."""
+        key = self.env["res.users.apikeys"].with_user(self.user).sudo()._generate("rpc", "test", None, readonly=True)
+        headers = {"Authorization": f"Bearer {key}"}
+        self.assertSuccess(self.call("GET", "/test_api/bearer", headers=headers), "sr_user")
+        response = self.call("POST", "/test_api/bearer/tags", json={"name": "Dropped"}, headers=headers)
+        self.assertError(response, 403, "You do not have permission to perform this action")
+        self.assertFalse(self.env["test.api.response.tag"].search([("name", "=", "Dropped")]))
+
+    @mute_logger("odoo.http", "odoo.addons.base.models.ir_access")
     def test_access_errors_do_not_leak(self):
         """Neither the model, the record nor the rule may show."""
         company = self.env["res.company"].create({"name": "Hidden company"})

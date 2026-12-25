@@ -4,6 +4,7 @@
 
 | Branch | Security fixes |
 | --- | --- |
+| `20.0` | yes |
 | `19.0` | yes |
 | `18.0` | yes |
 

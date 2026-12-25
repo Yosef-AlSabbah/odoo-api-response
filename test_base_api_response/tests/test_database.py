@@ -1,7 +1,5 @@
-from unittest import skipUnless
 from unittest.mock import patch
 
-from odoo import exceptions
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -46,26 +44,25 @@ class TestDatabase(ApiCase):
                 self.assertEqual(response.status_code, status, response.text)
                 self.assertEqual(self.count("Dropped"), 0)
 
-    @mute_logger("odoo.http", "odoo.sql_db", "odoo.service.model")
+    @mute_logger("odoo.http", "odoo.sql_db")
     def test_serialization_failure_is_retried(self):
-        with patch("odoo.service.model.time.sleep"):
+        with patch("odoo.http.retrying.time.sleep"):
             response = self.call("POST", "/test_api/retry", json={"name": "Retried", "failures": 2})
         self.assertSuccess(response, 3)
         self.assertEqual(self.count("Retried"), 1)
 
-    @mute_logger("odoo.http", "odoo.sql_db", "odoo.service.model", DISPATCHER_LOGGER)
+    @mute_logger("odoo.http", "odoo.sql_db", DISPATCHER_LOGGER)
     def test_retries_are_exhausted(self):
-        with patch("odoo.service.model.time.sleep"):
+        with patch("odoo.http.retrying.time.sleep"):
             response = self.call("POST", "/test_api/retry", json={"name": "Lost", "failures": 99})
         self.assertError(response, 503, "Service temporarily unavailable, please try again")
         self.assertEqual(len(CALLS), 5)
         self.assertEqual(self.count("Lost"), 0)
 
-    @skipUnless(hasattr(exceptions, "ConcurrencyError"), "Odoo 18 does not have this exception")
-    @mute_logger("odoo.http", "odoo.service.model", DISPATCHER_LOGGER)
+    @mute_logger("odoo.http", DISPATCHER_LOGGER)
     def test_concurrency_error(self):
         """The exception with which Odoo code itself asks for a retry."""
-        with patch("odoo.service.model.time.sleep"):
+        with patch("odoo.http.retrying.time.sleep"):
             response = self.call("POST", "/test_api/retry", json={"name": "Lost", "failures": 99, "odoo_error": True})
         self.assertError(response, 503, "Service temporarily unavailable, please try again")
         self.assertEqual(len(CALLS), 5)

@@ -72,4 +72,4 @@ def _get_param(key):
     """
     if not request or request.env is None:
         return None
-    return request.env["ir.config_parameter"].sudo().get_param(key) or None
+    return request.env["ir.config_parameter"].sudo().get_str(key) or None

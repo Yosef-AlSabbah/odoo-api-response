@@ -1,6 +1,6 @@
 import json
 
-from odoo import http
+from odoo.http.requestlib import Request
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -83,7 +83,7 @@ class TestRequests(ApiCase):
 
     def csrf_token(self):
         """Return a CSRF token for the current session."""
-        return http.Request.csrf_token(_FakeRequest(self))
+        return Request.csrf_token(_FakeRequest(self))
 
     @mute_logger("odoo.http")
     def test_options_does_not_run_the_controller(self):

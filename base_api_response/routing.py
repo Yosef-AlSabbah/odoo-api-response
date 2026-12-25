@@ -30,7 +30,8 @@ def api_route(url=None, **routing):
     :param url: one or several paths. Leave it out when overriding a method.
     :type url: str or list[str] or None
     :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
-        ``methods``, ``cors``, ``csrf`` and ``readonly``.
+        ``methods``, ``cors``, ``csrf`` and ``readonly``. Odoo requires
+        ``bearer_scope`` with ``auth="bearer"``.
     :return: the decorator.
     :raise TypeError: if ``type`` is given.
 

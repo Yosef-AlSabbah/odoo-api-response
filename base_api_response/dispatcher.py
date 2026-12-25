@@ -15,7 +15,9 @@ import psycopg2
 import werkzeug.exceptions
 from werkzeug.exceptions import HTTPException, MethodNotAllowed
 
-from odoo.http import Dispatcher, Response, root
+from odoo.http import Response
+from odoo.http.dispatcher import Dispatcher
+from odoo.http.router import root
 from odoo.tools.translate import LazyTranslate
 
 from .exceptions import VALIDATION_FAILED, ApiError, describe_exception

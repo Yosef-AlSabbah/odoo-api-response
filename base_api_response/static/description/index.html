@@ -20,7 +20,7 @@ from odoo.addons.base_api_response import api_route, paginate
 
 
 class ContactApi(http.Controller):
-    @api_route("/api/contacts", auth="bearer", methods=["GET"])
+    @api_route("/api/contacts", auth="bearer", bearer_scope="rpc", methods=["GET"])
     def list_contacts(self):
         return paginate(request.env["res.partner"], [], ["id", "name"])</code></pre>
             <h2>Its answer</h2>

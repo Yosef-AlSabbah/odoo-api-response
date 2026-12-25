@@ -11,7 +11,7 @@ class TestContacts(HttpCase):
         super().setUpClass()
         groups = "base.group_user,base.group_partner_manager"
         user = new_test_user(cls.env, "sr_example", groups=groups)
-        cls.key = cls.env["res.users.apikeys"].with_user(user).sudo()._generate(None, "test", None)
+        cls.key = cls.env["res.users.apikeys"].with_user(user).sudo()._generate("rpc", "test", None)
         cls.contact = cls.env["res.partner"].create(
             {"name": "Azure Interior", "email": "azure@example.com", "country_id": cls.env.ref("base.us").id}
         )

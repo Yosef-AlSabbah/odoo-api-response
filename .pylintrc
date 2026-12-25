@@ -7,7 +7,7 @@ enable=odoolint
 
 [ODOOLINT]
 manifest-required-authors=Yousef M. Y. Al Sabbah
-valid-odoo-versions=19.0
+valid-odoo-versions=20.0
 
 [REPORTS]
 score=no

@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_test_api_response_item_user,test.api.response.item user,test.api.response.item,base.group_user,crud,
+access_test_api_response_tag_user,test.api.response.tag user,test.api.response.tag,base.group_user,crud,
+test_api_response_item_company_rule,Test API Response Item: secret company rule,test.api.response.item,,crud,"[('company_id', 'in', [False, *company_ids])]"

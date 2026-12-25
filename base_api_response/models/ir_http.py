@@ -31,7 +31,8 @@ class IrHttp(models.AbstractModel):
             # No route is matched, so Odoo would answer with an HTML page.
             if routing := cls._standardized_routing_of_path(path_info, exc.valid_methods):
                 request.standardized_routing = routing
-                exc.error_response = StandardizedDispatcher(request).handle_error(exc)
+                # The dispatcher keeps a weak reference, which the proxy itself does not allow.
+                exc.error_response = StandardizedDispatcher(request._get_current_object()).handle_error(exc)
             raise
         if rule.endpoint.routing["type"] == ROUTE_TYPE:
             request.standardized_routing = rule.endpoint.routing
