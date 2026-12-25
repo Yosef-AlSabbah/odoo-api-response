@@ -1,6 +1,6 @@
-"""Check that the example in the README is the code of the example module.
+"""Check that the example in the README is the tested example.
 
-The example module is tested, so this keeps the README correct as well. Run it
+The tests call the example, so this keeps the README correct as well. Run it
 from the root of the repository. It exits with status 1 and says what to do when
 the two differ.
 """
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 README = Path("README.md")
-EXAMPLE = Path("base_api_response_example/controllers/contacts.py")
+EXAMPLE = Path(".github/test_addons/test_base_api_response/controllers/contacts.py")
 MARKER = "<!-- example: contacts.py -->"
 
 

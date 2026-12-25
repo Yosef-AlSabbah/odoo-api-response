@@ -43,4 +43,4 @@ Out of scope:
 
 - problems of Odoo itself: [report them to Odoo](https://www.odoo.com/security-report);
 - controllers of other modules, for example ones that pass on a search domain from the client;
-- `base_api_response_example` and `test_base_api_response`, which are not for production.
+- `test_base_api_response`, which is only for tests.

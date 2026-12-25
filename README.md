@@ -67,9 +67,6 @@ The module needs Odoo Community or Enterprise 18.0, 19.0 or 20.0, and no Python 
 3. Add `"base_api_response"` to `depends` in the manifest of the module that has your controllers. Odoo then
    installs it together with your module.
 
-The repository also has `base_api_response_example`, which is the example below, and
-`test_base_api_response`, which holds the tests. Do not install those two in production.
-
 ## A complete example
 
 <!-- example: contacts.py -->
@@ -113,7 +110,7 @@ class ContactApi(http.Controller):
         return StandardResponse.success(serialize(contact, CONTACT_FIELDS)[0], "Contact created", status_code=201)
 ```
 
-To try it, install `base_api_response_example`, create an API key in your user preferences (**Security**, then
+To try it, put this controller in your module, create an API key in your user preferences (**Security**, then
 **Create API Key**) and call the route:
 
 ```bash
@@ -327,10 +324,13 @@ The answers are the same on all of them. The module uses nothing that is only in
 ## Testing
 
 ```bash
-odoo-bin -d test_db --addons-path=addons,/path/to/odoo-api-response \
-    -i test_base_api_response,base_api_response_example \
-    --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
+odoo-bin -d test_db \
+    --addons-path=addons,/path/to/odoo-api-response,/path/to/odoo-api-response/.github/test_addons \
+    -i test_base_api_response --test-tags /test_base_api_response --stop-after-init
 ```
+
+The tests need routes and a model of their own, so they are in a separate module in `.github/test_addons`. It is not part
+of the app.
 
 CI runs these tests with and without Website, runs Odoo's own HTTP tests with the module installed, and then upgrades
 and uninstalls it.
@@ -345,7 +345,7 @@ Ideas, without dates:
 ## Contributing
 
 Bug reports, translations and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For questions see
-[SUPPORT.md](SUPPORT.md), and for security problems [SECURITY.md](SECURITY.md). Changes are listed in
+[SUPPORT.md](.github/SUPPORT.md), and for security problems [SECURITY.md](.github/SECURITY.md). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
