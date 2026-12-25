@@ -55,7 +55,7 @@ And status 404 for the deleted contact, without the model and the ids:
 
 ## Install
 
-The module needs Odoo Community or Enterprise 18.0 or 19.0, and no Python packages. Use the branch of your Odoo version.
+The module needs Odoo Community or Enterprise 18.0, 19.0 or 20.0, and no Python packages. Use the branch of your Odoo version.
 
 1. Get the code:
 
@@ -307,15 +307,16 @@ language is installed. English and Arabic are included.
 
 | Odoo | Branch | Tested with |
 | --- | --- | --- |
+| 20.0 Community | `20.0` | Python 3.12, PostgreSQL 16 |
 | 19.0 Community | `19.0` | Python 3.12, PostgreSQL 16 |
 | 18.0 Community | `18.0` | Python 3.12, PostgreSQL 16 |
 
-The answers are the same on both. The module uses nothing that is only in Enterprise, and has not been tested with it.
+The answers are the same on all of them. The module uses nothing that is only in Enterprise, and has not been tested with it.
 
 ## Limits
 
 - Only `api_route` routes are formatted. A URL that matches no route gets the usual 404 page of Odoo.
-- The module does not change JSON-RPC routes, the external API or the JSON-2 API of Odoo 19.
+- The module does not change JSON-RPC routes, the external API or the JSON-2 API of Odoo 19 and later.
 - Streaming and files are sent as they are, without the format.
 - It does not document your routes. There is no OpenAPI output yet.
 
