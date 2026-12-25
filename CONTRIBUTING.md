@@ -4,15 +4,15 @@ Thank you for helping. This page says what to do before, during and after a chan
 
 ## Before you start
 
-- Look for an [open issue](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues) about the same thing.
+- Look for an [open issue](https://github.com/Yosef-AlSabbah/odoo-api-response/issues) about the same thing.
 - For anything larger than a small fix, open an issue first, so that nobody works for nothing.
 - By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 | You want to | Do this |
 | --- | --- |
 | Ask a question | Read [SUPPORT.md](SUPPORT.md) |
-| Report a bug | Open a [bug report](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues/new?template=bug_report.yml) |
-| Suggest a feature | Open a [feature request](https://github.com/Yosef-AlSabbah/odoo-standardized-responses/issues/new?template=feature_request.yml) |
+| Report a bug | Open a [bug report](https://github.com/Yosef-AlSabbah/odoo-api-response/issues/new?template=bug_report.yml) |
+| Suggest a feature | Open a [feature request](https://github.com/Yosef-AlSabbah/odoo-api-response/issues/new?template=feature_request.yml) |
 | Report a security problem | Do not open an issue. Read [SECURITY.md](SECURITY.md) |
 | Fix a bug or the documentation | Open a pull request to `19.0` |
 | Add a translation | See [Translations](#translations) |
@@ -23,8 +23,8 @@ You need Git, Python 3.12, PostgreSQL and the
 [source code of Odoo](https://www.odoo.com/documentation/19.0/administration/on_premise/source.html).
 
 ```bash
-git clone --branch 19.0 https://github.com/YOUR_NAME/odoo-standardized-responses.git
-cd odoo-standardized-responses
+git clone --branch 19.0 https://github.com/YOUR_NAME/odoo-api-response.git
+cd odoo-api-response
 pip install -r requirements-dev.txt
 pre-commit install
 ```
@@ -46,7 +46,7 @@ pull request: read [SECURITY.md](SECURITY.md).
 Run this from the folder of Odoo, with a new database name:
 
 ```bash
-./odoo-bin -d test_db --addons-path=addons,/path/to/odoo-standardized-responses \
+./odoo-bin -d test_db --addons-path=addons,/path/to/odoo-api-response \
     -i test_base_api_response,base_api_response_example \
     --test-tags /test_base_api_response,/base_api_response_example --stop-after-init
 ```

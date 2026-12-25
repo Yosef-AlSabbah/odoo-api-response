@@ -4,7 +4,7 @@
     "version": "19.0.1.0.0",
     "category": "Hidden",
     "author": "Yousef M. Y. Al Sabbah",
-    "website": "https://github.com/Yosef-AlSabbah/odoo-standardized-responses",
+    "website": "https://github.com/Yosef-AlSabbah/odoo-api-response",
     "license": "LGPL-3",
     "depends": ["base_api_response"],
 }
