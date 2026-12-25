@@ -2,7 +2,7 @@ name: Security
 
 on:
   push:
-    branches: ["19.0", "18.0"]
+    branches: ["20.0", "19.0", "18.0"]
   pull_request:
   schedule:
     # New problems are also found in code that did not change.
