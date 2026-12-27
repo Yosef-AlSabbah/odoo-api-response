@@ -82,12 +82,13 @@ class StandardResponse:
         return _json_response(body, status_code, headers)
 
     @staticmethod
-    def error(message=None, errors=None, status_code=400, headers=None, code=None):
+    def error(message=None, errors=None, status_code=400, headers=None, code=None, keep_changes=False):
         """Build an error response.
 
         Returning it from an :func:`~.routing.api_route` rolls back what the
         request changed in the database, exactly as raising
-        :class:`~.exceptions.ApiError` does.
+        :class:`~.exceptions.ApiError` does. ``keep_changes=True`` saves them, for
+        example to count failed attempts. An exception still discards everything.
 
         :param message: a text for people. Defaults to a translated
             "An error occurred".
@@ -103,6 +104,9 @@ class StandardResponse:
             unless the system parameter ``base_api_response.error_codes``
             is on. It is then chosen by status.
         :type code: str or None
+        :param bool keep_changes: whether to save what the request changed. The
+            answer then also belongs to the ``Idempotency-Key`` of the request:
+            a repetition gets the same error, and changes nothing.
         :rtype: odoo.http.Response
         :raise ValueError: if ``status_code`` is out of range.
 
@@ -121,7 +125,9 @@ class StandardResponse:
         body["data"] = {}
         if errors:
             body["errors"] = errors
-        return _json_response(body, status_code, headers)
+        response = _json_response(body, status_code, headers)
+        response.keep_changes = keep_changes
+        return response
 
     @staticmethod
     def paginated(data, page, message=None, meta=None):

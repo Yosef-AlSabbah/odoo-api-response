@@ -3,10 +3,13 @@
 from werkzeug.exceptions import MethodNotAllowed
 
 from odoo import models
+from odoo.exceptions import AccessDenied
 from odoo.http import request
 
-from ..http.authentication import authenticate_api_key
+from ..http.authentication import API_KEY_AUTH, authenticate_api_key, read_api_key
+from ..http.caller import forget_caller
 from ..http.dispatcher import ROUTE_TYPE, StandardizedDispatcher
+from ..http.exceptions import ApiError
 
 
 class IrHttp(models.AbstractModel):
@@ -39,6 +42,32 @@ class IrHttp(models.AbstractModel):
         return rule, args
 
     @classmethod
+    def _authenticate(cls, endpoint):
+        """Start without a caller, and let an ``ApiError`` reach the client.
+
+        Odoo runs this again when it retries a request. It replaces every
+        exception it does not know by ``AccessDenied``, which hides the message
+        that an authentication method wrote for the client.
+
+        :param endpoint: the controller method.
+        :raise ApiError: if an authentication method raised it.
+        :raise odoo.exceptions.AccessDenied: after any other unexpected error.
+        """
+        forget_caller()
+        try:
+            return super()._authenticate(endpoint)
+        except AccessDenied as exc:
+            replaced = exc.__context__
+            if (
+                endpoint.routing["type"] == ROUTE_TYPE
+                and isinstance(replaced, ApiError)
+                # A traceback begins where the exception was caught. Anyone else who caught it hides it on purpose.
+                and replaced.__traceback__.tb_frame.f_code.co_name == "_authenticate_explicit"
+            ):
+                raise replaced from None
+            raise
+
+    @classmethod
     def _auth_method_api_key(cls):
         """Authenticate routes with ``auth="api_key"``.
 
@@ -47,12 +76,28 @@ class IrHttp(models.AbstractModel):
         authenticate_api_key()
         cls._auth_method_user()
 
-    def _has_signed_routes(self):
+    @classmethod
+    def _get_signing_secret(cls, routing):
+        """Return the secret that signs the current request, for ``signed=True``.
+
+        A module with its own kind of API keys extends this for its ``auth``.
+
+        :param dict routing: the options of the route.
+        :return: the secret, or ``None`` if this ``auth`` has none.
+        :rtype: str or None
+        """
+        if routing["auth"] != API_KEY_AUTH:
+            return None
+        return request.env["res.users.apikeys"]._signing_secret(read_api_key(request.httprequest.headers))
+
+    def _has_signed_routes(self, auth=API_KEY_AUTH):
         """Tell whether a route needs the signature of this module.
 
+        :param str auth: only look at routes with this value of ``auth``.
         :rtype: bool
         """
-        return any(rule.endpoint.routing.get("signed") is True for rule in self.routing_map().iter_rules())
+        routings = (rule.endpoint.routing for rule in self.routing_map().iter_rules())
+        return any(routing.get("signed") is True and routing["auth"] == auth for routing in routings)
 
     @classmethod
     def _standardized_routing_of_path(cls, path_info, methods):
