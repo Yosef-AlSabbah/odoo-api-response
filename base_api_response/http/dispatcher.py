@@ -22,6 +22,7 @@ from odoo.tools.translate import LazyTranslate
 
 from ..tools.translation import translate
 from .authentication import API_KEY_AUTH, API_KEY_HEADER
+from .caller import check_caller, is_identified_by_header
 from .exceptions import VALIDATION_FAILED, ApiError, describe_exception
 from .idempotency import IDEMPOTENCY_KEY_HEADER, OFF, dump_response, find_or_register, load_response
 from .pagination import PAGE_PARAM, PAGE_SIZE_PARAM
@@ -96,13 +97,15 @@ class StandardizedDispatcher(Dispatcher):
         :param endpoint: the controller method.
         :param dict args: the arguments found in the path.
         :rtype: odoo.http.Response
-        :raise ApiError: if the signature, the body, the CSRF token, an argument
+        :raise ApiError: if the signature, the caller, the body, the CSRF token, an argument
             or the idempotency key is not valid.
         :raise werkzeug.exceptions.HTTPException: if the response has an error
-            status, to discard the changes in the database.
+            status, to discard the changes in the database, unless it keeps them.
         """
         self._check_options(endpoint)
         check_signature(endpoint.routing)
+        # After the signature, because the function that checks it can name the caller.
+        check_caller(endpoint.routing)
         body = self._parse_json_body()
         params = self.request.get_http_params()
         if isinstance(body, dict):
@@ -125,7 +128,7 @@ class StandardizedDispatcher(Dispatcher):
             result = endpoint(**params)
 
         response = self._to_response(result)
-        if response.status_code >= 400:
+        if response.status_code >= 400 and not getattr(response, "keep_changes", False):
             # Returning would commit. Aborting with a response rolls back and still sends it.
             werkzeug.exceptions.abort(response)
         if known:
@@ -229,7 +232,8 @@ class StandardizedDispatcher(Dispatcher):
 
         A browser asks for permission (CORS) before it sends JSON, an
         ``Authorization`` or an ``X-API-Key`` header to another website, so
-        those need no token. It cannot sign a request either.
+        those need no token. It cannot sign a request either. An authentication
+        method of another module says it with ``set_caller(..., from_header=True)``.
 
         :param endpoint: the controller method.
         :param dict params: the arguments. The token is removed from them.
@@ -243,6 +247,7 @@ class StandardizedDispatcher(Dispatcher):
             or routing["auth"] in ("bearer", API_KEY_AUTH)
             or routing.get("signed")
             or self._is_json()
+            or is_identified_by_header()
         ):
             return
         if not self.request.db or not self.request.validate_csrf(token):

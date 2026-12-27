@@ -169,10 +169,12 @@ Import these from `odoo.addons.base_api_response`. The docstrings describe every
 
 | Name | Use |
 | --- | --- |
-| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and adds `auth="api_key"`, `signed` and `idempotency` |
+| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and adds `auth="api_key"`, `signed`, `callers` and `idempotency` |
 | `StandardResponse.success(data, message, meta, status_code, headers)` | choose the message, status or headers |
-| `StandardResponse.error(message, errors, status_code, headers, code)` | return an error |
+| `StandardResponse.error(message, errors, status_code, headers, code, keep_changes)` | return an error |
 | `ApiError(message, errors, status_code, headers, code)` | raise an error, from any depth; can be subclassed |
+| `get_caller()` | the record that calls: a user or any other |
+| `set_caller(record, from_header)` | name the caller in your own authentication method |
 | `paginate(records, domain, fields, ...)` | search and return one page of records |
 | `resolve_page(count, ...)`, `StandardResponse.paginated(data, page)` | page through anything else |
 | `sign_request(secret, method, target, body)` | make the headers that sign a request |
@@ -236,6 +238,14 @@ Do not catch exceptions to format them. Let them reach Odoo, which rolls back th
   If that matters, search for the record as the example above does.
 - **Rollback.** Every answer with an error status discards the database changes of the request, also when the controller
   returns `StandardResponse.error(...)` instead of raising.
+- **Keep the changes.** To save something with an error, such as a failed attempt, return it with `keep_changes=True`:
+
+  ```python
+  account.failed_attempts += 1
+  return StandardResponse.error("Wrong code", status_code=401, keep_changes=True)
+  ```
+
+  It has to be returned. An exception, also an `ApiError`, always discards everything.
 - **Retry.** When two requests change the same record, Odoo runs the controller again, up to five times. Do not send
   e-mails or call other services before the end of the request.
 
@@ -270,6 +280,157 @@ Do not catch exceptions to format them. Let them reach Odoo, which rolls back th
 
 Behind a proxy, set `proxy_mode = True` in the Odoo configuration so that the links have the public address.
 
+## Choose who calls your API
+
+A caller is any saved record of Odoo: a user, a contact, an employee, a vehicle, a device or a model of your own. It
+needs no user account.
+
+| Who calls | `auth` | You write |
+| --- | --- | --- |
+| a user of Odoo | `"api_key"`, `"bearer"` or `"user"` | nothing |
+| a contact, a device or another record, with a key | `"caller_key"`, from the optional module `base_api_response_key` | nothing |
+| the same, with your own way to log in | your own, with `set_caller()` | one method |
+| a webhook | `"public"` with `signed=your_function` | one function |
+| anyone | `"public"` | nothing |
+
+If you only have users, skip this section: they are the caller without any code.
+
+`get_caller()` returns the record, or `None` for an anonymous request. One route for each kind:
+
+<!-- example: callers.py -->
+```python
+"""Take requests from a user, a contact, a device and a webhook."""
+
+import hmac
+
+from odoo import http
+
+from odoo.addons.base_api_response import api_route, get_caller, paginate, serialize, set_caller
+
+
+def is_from_shop(request):
+    """Check the signature of the shop, and say who the shop is in Odoo."""
+    secret = request.env["ir.config_parameter"].sudo().get_str("my_module.shop_secret")
+    given = request.httprequest.headers.get("X-Shop-Signature", "")
+    if not secret:
+        return False
+    expected = hmac.new(secret.encode(), request.httprequest.get_data(), "sha256").hexdigest()
+    if not hmac.compare_digest(expected.encode(), given.encode(errors="replace")):
+        return False
+    set_caller(request.env.ref("base.main_partner"))
+    return True
+
+
+class CallerApi(http.Controller):
+    """One route for each kind of caller."""
+
+    @api_route("/api/me", auth="api_key", methods=["GET"])
+    def user(self):
+        """Answer a user. The access rights of Odoo apply."""
+        return serialize(get_caller(), ["id", "name"])[0]
+
+    @api_route("/api/addresses", auth="caller_key", callers=["res.partner"], methods=["GET"])
+    def contact(self):
+        """Answer a contact. sudo() sees everything, so the domain names the caller."""
+        addresses = http.request.env["res.partner"].sudo()
+        return paginate(addresses, [("parent_id", "=", get_caller().id)], ["id", "name", "city"])
+
+    @api_route("/api/temperature", auth="caller_key", callers=["my.device"], methods=["POST"])
+    def device(self, celsius):
+        """Save what a device measured, on that device and no other."""
+        get_caller().sudo().celsius = celsius
+
+    @api_route("/api/shop/orders", auth="public", signed=is_from_shop, methods=["POST"])
+    def webhook(self, number):
+        """Take an order from the shop. An Idempotency-Key belongs to the shop."""
+        return {"number": number, "from": get_caller().sudo().name}
+```
+
+> **Filter the records yourself.** The access rules of Odoo only know users. For any other caller the code runs as the
+> public user, who may read almost nothing, so you need `sudo()`, and `sudo()` sees everything. Always put
+> `get_caller()` in the domain, as `contact()` does above, also when the id of a record comes from the client:
+>
+> ```python
+> order = request.env["sale.order"].sudo().search([("id", "=", order_id), ("partner_id", "=", get_caller().id)])
+> if not order:
+>     raise ApiError("Order not found", status_code=404)
+> ```
+
+### Keys for any record
+
+The optional module `base_api_response_key` is in the same repository. Add it to `depends` to use `auth="caller_key"`.
+
+- **Create a key** in **Settings > Users & Companies > API Keys of Records**, or in code. It is shown once, and only its
+  hash is stored.
+
+  ```python
+  keys = env["api.response.key"].sudo()
+  key = keys._generate(device, "Gate 3", scope="gates", expiration_date=date)  # scope and date are optional
+  keys._keys_of(device)._revoke()  # all keys of the device
+  ```
+
+- **The client sends it** in `Authorization: Bearer`, or in `X-API-Key`, except from a page of another website.
+- **A scope** limits a key to the routes with the same `bearer_scope`. A key without one opens all `"caller_key"` routes.
+- **It stops working** when it is revoked or expires, or when its record is archived or deleted. If the record is taken out
+  of the archive, the key works again, so revoke it to end it for good.
+- **It opens nothing else in Odoo**, and only administrators manage keys. Code that creates one uses `sudo()`, so check first
+  who asks.
+- **Last use** is saved at most once an hour.
+- `signed=True` works too. In code, the secret is `env["res.users.apikeys"]._signing_secret(key)`.
+
+### Your own way to log in
+
+Write a method of Odoo's usual kind, and name the caller in it:
+
+```python
+class IrHttp(models.AbstractModel):
+    _inherit = "ir.http"
+
+    @classmethod
+    def _auth_method_device(cls, routing):
+        cls._auth_method_public(routing)
+        device = find_device(request.httprequest.headers.get("Authorization"))
+        if not device:
+            raise ApiError("Signed out", status_code=401, code="signed_out")
+        set_caller(device, from_header=True)
+
+    @classmethod
+    def _auth_method_user_or_device(cls, routing):
+        if request.httprequest.headers.get("Authorization"):
+            cls._auth_method_device(routing)
+        else:
+            cls._auth_method_user(routing)
+```
+
+Your routes then use `auth="device"`, or `auth="user_or_device"` to take both.
+
+- `set_caller()` only says who calls. It changes neither the user, nor the company, nor the access rights.
+- An `ApiError` reaches the client as you wrote it. Any other exception is answered with "Access denied".
+- `from_header=True` says that the secret came in a header. Forms and uploads then need no CSRF token. Leave it out for a
+  cookie or `Authorization: Basic`, which browsers send by themselves. A request that runs as the user of a browser
+  session always needs the token.
+- Store only a hash of a secret, and compare it in constant time. The key module does both.
+
+### Accept only some kinds
+
+Name the models on the route. Others get status 403, and an anonymous request 401:
+
+```python
+@api_route("/api/orders", auth="user_or_device", callers=["res.users"], methods=["GET"])
+```
+
+To choose once for a whole system, set **Accepted callers** in the settings, or put the value in a data file of your
+module:
+
+```xml
+<record id="accepted_callers" model="ir.config_parameter">
+    <field name="key">base_api_response.callers</field>
+    <field name="value">res.users</field>
+</record>
+```
+
+It applies to all routes that need a login and have no `callers` of their own.
+
 ## Settings
 
 Everything works without configuration. To change a default, open **Settings > API** in Odoo. No code, file or restart is
@@ -282,6 +443,7 @@ needed, and each database has its own values.
 | Error codes | off | add a `code` to every error | `error_codes` |
 | Require idempotency keys | off | refuse requests that change data without an `Idempotency-Key` | `idempotency_required` |
 | Keep idempotency keys | 24 hours | how long a key and its answer are kept | `idempotency_hours` |
+| Accepted callers | all | models that can use the routes with a login, such as `res.users, res.partner` | `callers` |
 | Maximum age of a signature | 300 seconds | how far the time of a signature may be from the clock of the server | `signature_max_age` |
 
 To set them from a script, for example for a new database, use the system parameters. Their names start with
@@ -296,6 +458,7 @@ Choose who can call a route with `auth`:
 | --- | --- | --- |
 | `"api_key"` | other systems | an Odoo API key; added by this module |
 | `"bearer"` | other systems, and people who open the URL in their browser | an Odoo API key, or the session cookie; Odoo requires `bearer_scope` |
+| `"caller_key"` | contacts, devices and other records | a key from the optional module, see [above](#keys-for-any-record) |
 | `"user"` | pages of the same site | the session cookie |
 | `"public"` | everyone | nothing; the request has the rights of the public user |
 
@@ -407,8 +570,8 @@ The first request runs. Every repetition with the same key gets the same status 
 
 | `idempotency` | Effect |
 | --- | --- |
-| not given | clients can send a key; requests without a user ignore it |
-| `"optional"` | clients can send a key, also without a user |
+| not given | clients can send a key; anonymous requests ignore it |
+| `"optional"` | clients can send a key, also anonymous ones |
 | `"required"` | a request without a key gets status 400 |
 | `"off"` | the header is ignored |
 
@@ -417,13 +580,15 @@ The first request runs. Every repetition with the same key gets the same status 
 ```
 
 To require keys on all routes, turn on **Require idempotency keys** in the settings. Routes with `"off"` and
-requests without a user are left out, unless their route says `"optional"` or `"required"`.
+anonymous requests are left out, unless their route says `"optional"` or `"required"`.
 
 - **Which requests.** All methods except `GET`, `HEAD`, `OPTIONS` and `TRACE`.
-- **Whose key.** A key belongs to a user, so two users can use the same one. Everyone who calls an `auth="public"` route
-  is the same user, and could get the answer of someone else by guessing the key. Allow keys there only if the answer
-  is no secret.
+- **Whose key.** A key belongs to the [caller](#choose-who-calls-your-api), so a user and a device can use the same one.
+  All anonymous requests share one owner, and could get the answer of someone else by guessing the key. Allow keys there
+  only if the answer is no secret.
 - **Errors free the key.** An error saves nothing, so the client can correct the request and use the key again.
+- **Kept changes keep the key.** After an error with `keep_changes=True`, a repetition gets the same error and changes
+  nothing: a failed attempt is counted once. A new attempt needs a new key.
 - **Together or not at all.** The key is saved in the same transaction as your changes. This does not cover what leaves the
   database: an e-mail or a payment that was sent before an error is sent again with the next attempt.
 - **Two at the same time.** The second gets status 409 while the first still runs.
@@ -447,8 +612,8 @@ read answers and errors, with examples in Python, JavaScript and shell. Send it 
 ## CSRF, CORS and rate limits
 
 A request that another website could make a browser send needs the CSRF token of Odoo in `csrf_token`. This concerns
-forms and requests without a body or content type. JSON requests, `auth="bearer"`, `auth="api_key"`
-and signed requests need none.
+forms and requests without a body or content type. JSON requests, `auth="bearer"`, `auth="api_key"`,
+`auth="caller_key"`, signed requests and callers named with `from_header=True` need none.
 
 `cors="*"` works as in any Odoo route, and error answers have the header as well. Set rate limits in your proxy.
 
@@ -468,7 +633,7 @@ language is installed. English and Arabic are included.
 | 19.0 Community | `19.0` | Python 3.12, PostgreSQL 16 |
 | 18.0 Community | `18.0` | Python 3.12, PostgreSQL 16 |
 
-The answers are the same on all of them. The module uses nothing that is only in Enterprise, and has not been tested with it.
+The answers are the same on all of them. The module uses nothing that is only in Enterprise.
 
 ## Limits
 
@@ -482,10 +647,10 @@ The answers are the same on all of them. The module uses nothing that is only in
 ```bash
 odoo-bin -d test_db \
     --addons-path=addons,/path/to/odoo-api-response,/path/to/odoo-api-response/.github/test_addons \
-    -i test_base_api_response --test-tags /test_base_api_response --stop-after-init
+    -i test_base_api_response_key --test-tags /test_base_api_response,/test_base_api_response_key --stop-after-init
 ```
 
-The tests need routes and a model of their own, so they are in a separate module in `.github/test_addons`. It is not part
+The tests need routes and models of their own, so they are in separate modules in `.github/test_addons`. They are not part
 of the app.
 
 CI runs these tests with and without Website, runs Odoo's own HTTP tests with the module installed, and then upgrades

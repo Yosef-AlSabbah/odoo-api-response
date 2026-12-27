@@ -21,6 +21,7 @@ SIGNATURE_MAX_AGE = "base_api_response.signature_max_age"
 IDEMPOTENCY_HOURS = "base_api_response.idempotency_hours"
 IDEMPOTENCY_REQUIRED = "base_api_response.idempotency_required"
 ERROR_CODES = "base_api_response.error_codes"
+CALLERS = "base_api_response.callers"
 
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_MAX_PAGE_SIZE = 100
@@ -79,6 +80,25 @@ def idempotency_required():
     :rtype: bool
     """
     return str2bool(_get_param(IDEMPOTENCY_REQUIRED) or "", False)
+
+
+def accepted_callers():
+    """Return the kinds of callers that routes with a login accept.
+
+    :return: the names of the models, or nothing if every kind is accepted.
+    :rtype: list[str]
+    """
+    return split_names(_get_param(CALLERS))
+
+
+def split_names(text):
+    """Split a list of names that a person typed.
+
+    :param text: names with commas or spaces between them.
+    :type text: str or None
+    :rtype: list[str]
+    """
+    return re.findall(r"[^\s,]+", text or "")
 
 
 def _get_param(key, env=None):

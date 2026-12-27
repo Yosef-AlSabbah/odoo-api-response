@@ -27,6 +27,14 @@
                             <field name="api_response_error_codes" />
                         </setting>
                     </block>
+                    <block title="Callers" name="api_response_callers">
+                        <setting
+                            id="api_response_callers"
+                            help="Technical names of the models that can use the routes with a login, such as res.users, res.partner. Leave it empty to accept all. A route can have its own list."
+                        >
+                            <field name="api_response_callers" placeholder="All" />
+                        </setting>
+                    </block>
                     <block title="Repeated requests" name="api_response_idempotency">
                         <setting
                             id="api_response_idempotency_required"

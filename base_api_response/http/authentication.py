@@ -50,14 +50,14 @@ def authenticate_api_key():
         raise RuntimeError('auth="api_key" is only for routes declared with api_route().')
     key = read_api_key(request.httprequest.headers)
     if not key:
-        raise _unauthorized(KEY_REQUIRED)
+        raise unauthorized(KEY_REQUIRED)
     if is_readonly_api_key(key) and not request.bearer_readonly:
         # Odoo looks for such a key only in ``Authorization``. From another header it could write.
-        raise _unauthorized(READONLY_KEY_HEADER)
+        raise unauthorized(READONLY_KEY_HEADER)
     scope = routing.get("bearer_scope") or DEFAULT_SCOPE
     uid = request.env["res.users.apikeys"]._check_credentials(scope=scope, key=key)
     if not uid:
-        raise _unauthorized(KEY_INVALID)
+        raise unauthorized(KEY_INVALID)
     if request.env.uid and request.env.uid != uid:
         raise AccessDenied()
     request.update_env(user=uid)
@@ -76,7 +76,7 @@ def read_api_key(headers):
     return headers.get(API_KEY_HEADER)
 
 
-def _unauthorized(message):
+def unauthorized(message):
     """Return a 401 that names the expected scheme, as HTTP requires.
 
     :param odoo.tools.translate.LazyGettext message: the text for the client.

@@ -14,6 +14,7 @@ from odoo.http import Response, request
 from odoo.tools.translate import LazyTranslate
 
 from ..tools.settings import idempotency_required
+from .caller import USER_MODEL, get_caller
 from .exceptions import ApiError
 
 _lt = LazyTranslate(__name__)
@@ -53,7 +54,7 @@ def find_or_register(routing, body):
     :raise RuntimeError: if the route asks for keys and there is no database.
     """
     mode = routing.get("idempotency")
-    if mode == OFF or (mode is None and _is_anonymous()):
+    if mode == OFF or (mode is None and (request.env is None or get_caller() is None)):
         return None
     if request.env is None:
         raise RuntimeError("Idempotency keys need a database.")
@@ -66,7 +67,7 @@ def find_or_register(routing, body):
         raise ApiError(KEY_INVALID, code="idempotency_key_invalid")
 
     requests = request.env(su=True)["api.response.idempotency"]
-    digest = hashlib.sha256(f"{request.env.uid}\n{key}".encode()).hexdigest()
+    digest = hashlib.sha256(f"{_owner()}\n{key}".encode()).hexdigest()
     fingerprint = _fingerprint(body)
     if not requests._try_lock(digest):
         raise ApiError(IN_PROGRESS, status_code=409, headers=[("Retry-After", "1")], code="idempotency_in_progress")
@@ -114,15 +115,20 @@ def load_response(text):
     return response
 
 
-def _is_anonymous():
-    """Tell whether the request comes from nobody in particular.
+def _owner():
+    """Return the text that tells the keys of one caller from those of others.
 
-    All of those share one user. Someone who guesses a key would get the answer
-    of someone else, so a route has to ask for keys itself.
+    Users have only their id. That was the format before there were other
+    callers, and the keys kept from then stay valid. All anonymous requests share
+    one owner: someone who guesses a key would get the answer of someone else, so
+    a route has to ask for their keys itself.
 
-    :rtype: bool
+    :rtype: str
     """
-    return request.env is None or not request.env.uid or request.env.user._is_public()
+    caller = get_caller()
+    if caller is None:
+        return str(request.env.uid)
+    return str(caller.id) if caller._name == USER_MODEL else f"{caller._name},{caller.id}"
 
 
 def _fingerprint(body):

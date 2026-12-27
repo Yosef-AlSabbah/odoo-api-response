@@ -35,8 +35,8 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
-`.github/test_addons/test_base_api_response/controllers/contacts.py`. If you change one of the two, copy it to the other.
+This runs ruff, `pylint-odoo` and a check that the examples in the README are the code of
+`contacts.py` and `callers.py` in `.github/test_addons`. If you change one, copy it to the other place.
 
 CI also runs CodeQL, a review of new dependencies and `pip-audit`. Do not write about a vulnerability in a public issue or
 pull request: read [SECURITY.md](.github/SECURITY.md).
@@ -48,10 +48,10 @@ Run this from the folder of Odoo, with a new database name:
 ```bash
 ./odoo-bin -d test_db \
     --addons-path=addons,/path/to/odoo-api-response,/path/to/odoo-api-response/.github/test_addons \
-    -i test_base_api_response --test-tags /test_base_api_response --stop-after-init
+    -i test_base_api_response_key --test-tags /test_base_api_response,/test_base_api_response_key --stop-after-init
 ```
 
-The tests are a module of their own, `.github/test_addons/test_base_api_response`, because they need routes and a model.
+Each module has a test module of its own in `.github/test_addons`, because the tests need routes and models.
 The tests of a behaviour go in its `tests` folder, and the routes they call in `controllers/main.py`. A bug fix needs a test that fails without it.
 
 ## Where things are
@@ -65,6 +65,8 @@ The tests of a behaviour go in its `tests` folder, and the routes they call in `
 | `doc` | the guide for people who call an API |
 
 `tools` never imports from `http`.
+
+`base_api_response_key` is a separate, optional module with API keys for any record. `base_api_response` never depends on it.
 
 ## Rules of the code
 
@@ -93,13 +95,15 @@ code, and fill in the `msgstr` lines. When a text in the code changes, export th
 There is one branch per Odoo version, and `19.0` is the main one. Work on `19.0` first. A maintainer then applies the
 change to `20.0` and `18.0`, or you can offer that in more pull requests.
 
-The code of `base_api_response` is the same on `19.0` and `18.0`, apart from the version in the manifest. The other
+The code of both modules is the same on `19.0` and `18.0`, apart from the version in the manifest and two details of the keys. The other
 differences between those two are:
 
 | | `19.0` | `18.0` |
 | --- | --- | --- |
 | Route type of JSON-RPC, in the tests | `type="jsonrpc"` | `type="json"` |
 | SQL constraints, in the tests | `models.Constraint` | `_sql_constraints` |
+| Index on the owner of a key | `models.Index` | `index=True` on `res_id` |
+| Last use of a key, in tests of read-only routes | tried, and refused by Odoo | skipped, because Odoo would hang |
 | Names of the Odoo version and of the API key button in the README | Odoo 19 | Odoo 18 |
 | CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` and the module `auth_timeout` does not exist |
 
@@ -112,7 +116,9 @@ Odoo 20 changed what the module builds on, so `20.0` also differs in the code:
 | Binary fields | `BinaryValue`, and a dictionary from `read()` | base64 text |
 | `auth="bearer"` | needs `bearer_scope`, and API keys can be read-only | |
 | Scope of an API key | chosen on the screen of Odoo | `wizard/res_users_apikeys_description.py` and its view add the choice |
-| Access rights, in the tests | `ir.access.csv` | `ir.model.access.csv` and record rules |
+| Access rights | `ir.access.csv` | `ir.model.access.csv` and record rules |
+| Authentication methods | take `routing` | take no argument |
+| New keys for records | `new_api_key()` | `secrets.token_hex()` |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
 client is a major version.

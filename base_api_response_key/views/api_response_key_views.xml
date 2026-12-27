@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="api_response_key_create_view_form" model="ir.ui.view">
+        <field name="name">api.response.key.create.form</field>
+        <field name="model">api.response.key.create</field>
+        <field name="arch" type="xml">
+            <form string="New API Key">
+                <sheet>
+                    <p>
+                        The key belongs to the record you choose, which needs no user account. It only opens the API routes made for such keys.
+                    </p>
+                    <group>
+                        <field name="caller" options="{'no_create': True}" />
+                        <field name="name" placeholder="What is this key for?" />
+                        <field name="scope" placeholder="All routes" />
+                        <field name="expiration_date" placeholder="Never" />
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="make_key" type="object" string="Create key" class="btn-primary" data-hotkey="q" />
+                    <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="api_response_key_create_action" model="ir.actions.act_window">
+        <field name="name">New API Key</field>
+        <field name="res_model">api.response.key.create</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="api_response_key_show_view_form" model="ir.ui.view">
+        <field name="name">api.response.key.show.form</field>
+        <field name="model">api.response.key.show</field>
+        <field name="arch" type="xml">
+            <form string="API Key">
+                <sheet>
+                    <h3 class="fw-bold">Copy the key now</h3>
+                    <p>It is not shown again. Anyone who has it can call the API in the name of the record.</p>
+                    <p><code><field name="key" readonly="True" class="d-inline text-break" /></code></p>
+                    <div invisible="not signing_secret">
+                        <h3 class="fw-bold">Signing secret</h3>
+                        <p>Some routes only accept signed requests. Sign them with this secret, and never send it.</p>
+                        <p><code><field name="signing_secret" readonly="True" class="d-inline text-break" /></code></p>
+                    </div>
+                </sheet>
+                <footer>
+                    <button special="cancel" string="Done" class="btn-primary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="api_response_key_view_list" model="ir.ui.view">
+        <field name="name">api.response.key.list</field>
+        <field name="model">api.response.key</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <header>
+                    <button
+                        name="%(api_response_key_create_action)d"
+                        type="action"
+                        string="New API key"
+                        class="btn-primary"
+                        display="always"
+                    />
+                    <button
+                        name="action_revoke"
+                        type="object"
+                        string="Revoke"
+                        confirm="These keys stop working at once. This cannot be undone."
+                    />
+                </header>
+                <field name="caller" />
+                <field name="res_model" optional="hide" />
+                <field name="name" />
+                <field name="scope" optional="show" />
+                <field name="create_date" string="Created" optional="show" />
+                <field name="expiration_date" optional="show" />
+                <field name="last_used" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="api_response_key_view_search" model="ir.ui.view">
+        <field name="name">api.response.key.search</field>
+        <field name="model">api.response.key</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="res_model" />
+                <field name="scope" />
+                <filter name="never_used" string="Never used" domain="[('last_used', '=', False)]" />
+                <filter name="group_model" string="Model" context="{'group_by': 'res_model'}" />
+            </search>
+        </field>
+    </record>
+
+    <record id="api_response_key_action" model="ir.actions.act_window">
+        <field name="name">API Keys of Records</field>
+        <field name="res_model">api.response.key</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No API keys yet</p>
+            <p>Give a contact, a vehicle, a device or any other record a key to call your API without a user account.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="api_response_key_menu"
+        parent="base.menu_users"
+        action="api_response_key_action"
+        groups="base.group_system"
+        sequence="50"
+    />
+</odoo>

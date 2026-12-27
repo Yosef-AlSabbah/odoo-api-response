@@ -9,7 +9,6 @@ from odoo.tools.translate import LazyTranslate
 
 from ..tools.settings import DEFAULT_SIGNATURE_MAX_AGE, SIGNATURE_MAX_AGE, get_positive_int
 from ..tools.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, sign_request
-from .authentication import API_KEY_AUTH, read_api_key
 from .exceptions import ApiError
 
 _lt = LazyTranslate(__name__)
@@ -26,7 +25,8 @@ def check_signature(routing):
         signature of this module, or a function that receives the request and
         tells whether it is signed, for senders that have their own way.
     :raise ApiError: 401 if the signature is missing, old or wrong.
-    :raise RuntimeError: if ``signed=True`` is used without ``auth="api_key"``.
+    :raise RuntimeError: if ``signed=True`` is used with an ``auth`` that has no
+        signing secret.
     """
     signed = routing.get("signed")
     if not signed:
@@ -35,14 +35,16 @@ def check_signature(routing):
         if not signed(request):
             raise _refused(SIGNATURE_INVALID, "signature_invalid")
         return
-    if routing["auth"] != API_KEY_AUTH:
-        raise RuntimeError('signed=True needs auth="api_key": the signing secret belongs to an API key.')
-    _check_own_signature()
+    secret = request.env["ir.http"]._get_signing_secret(routing)
+    if not secret:
+        raise RuntimeError(f'signed=True needs an API key, and auth="{routing["auth"]}" has none.')
+    _check_own_signature(secret)
 
 
-def _check_own_signature():
+def _check_own_signature(secret):
     """Check the signature that :func:`~..tools.signing.sign_request` makes.
 
+    :param str secret: the signing secret of the API key.
     :raise ApiError: 401 if it is missing, old or wrong.
     """
     httprequest = request.httprequest
@@ -54,7 +56,6 @@ def _check_own_signature():
         raise _refused(SIGNATURE_INVALID, "signature_invalid")
     if abs(time.time() - int(timestamp)) > get_positive_int(SIGNATURE_MAX_AGE, DEFAULT_SIGNATURE_MAX_AGE):
         raise _refused(SIGNATURE_EXPIRED, "signature_expired")
-    secret = request.env["res.users.apikeys"]._signing_secret(read_api_key(httprequest.headers))
     expected = sign_request(secret, httprequest.method, _request_target(), httprequest.get_data(), timestamp)
     if not hmac.compare_digest(expected[SIGNATURE_HEADER].encode(), given.encode(errors="replace")):
         raise _refused(SIGNATURE_INVALID, "signature_invalid")

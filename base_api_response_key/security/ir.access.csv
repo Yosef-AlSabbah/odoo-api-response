@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_api_response_key,Administrators see and revoke keys,api.response.key,base.group_system,rd,
+access_api_response_key_create,Administrators create keys,api.response.key.create,base.group_system,crud,
+access_api_response_key_show,Administrators see a new key once,api.response.key.show,base.group_system,cr,
