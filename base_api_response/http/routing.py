@@ -4,6 +4,7 @@ from odoo.http import route
 
 from .authentication import API_KEY_AUTH, GLOBAL_SCOPE
 from .dispatcher import ROUTE_TYPE
+from .idempotency import IDEMPOTENCY_MODES
 
 
 def api_route(url=None, **routing):
@@ -36,6 +37,13 @@ def api_route(url=None, **routing):
     own way, such as webhooks, give a function that receives the request and
     returns whether the signature is right. It works with any ``auth``.
 
+    A client can send an ``Idempotency-Key`` header with a request that changes
+    data. When it repeats the request with the same key, it gets the first
+    answer again and the method does not run. ``idempotency="required"`` refuses
+    requests without a key, and ``idempotency="off"`` ignores the header.
+    Requests without a user, as with ``auth="public"``, ignore it too, unless the
+    route has ``idempotency="optional"`` or ``"required"``.
+
     A module that extends the controller overrides the method in the usual way.
     ``super()`` returns the plain data, not a response.
 
@@ -43,9 +51,10 @@ def api_route(url=None, **routing):
     :type url: str or list[str] or None
     :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
         ``methods``, ``cors``, ``csrf``, ``readonly``,
-        ``bearer_scope`` and ``signed``.
+        ``bearer_scope``, ``signed`` and ``idempotency``.
     :return: the decorator.
     :raise TypeError: if ``type`` is given, or a scope that Odoo would ignore.
+    :raise ValueError: if ``idempotency`` has another value.
 
     Example::
 
@@ -56,6 +65,8 @@ def api_route(url=None, **routing):
     """
     if "type" in routing:
         raise TypeError("api_route() sets the route type itself.")
+    if routing.get("idempotency", IDEMPOTENCY_MODES[0]) not in IDEMPOTENCY_MODES:
+        raise ValueError(f"idempotency must be one of {', '.join(IDEMPOTENCY_MODES)}.")
     if routing.get("auth") == API_KEY_AUTH:
         routing.setdefault("save_session", False)
     elif routing.get("auth") == "bearer" and routing.get("bearer_scope", GLOBAL_SCOPE) != GLOBAL_SCOPE:

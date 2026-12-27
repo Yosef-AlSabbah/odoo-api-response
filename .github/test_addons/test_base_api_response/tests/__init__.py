@@ -4,6 +4,7 @@ from . import (
     test_contacts,
     test_database,
     test_errors,
+    test_idempotency,
     test_isolation,
     test_pagination,
     test_requests,

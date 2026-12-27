@@ -38,6 +38,12 @@ msgstr ""
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "A request with the same idempotency key is still running"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "A required value is missing."
 msgstr ""
@@ -51,6 +57,11 @@ msgstr ""
 #. module: base_api_response
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_description
 msgid "API Key Description"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model,name:base_api_response.model_api_response_idempotency
+msgid "API Request with an Idempotency Key"
 msgstr ""
 
 #. module: base_api_response
@@ -69,6 +80,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/responses.py:0
 msgid "An error occurred"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "An idempotency key is required"
 msgstr ""
 
 #. module: base_api_response
@@ -94,6 +111,17 @@ msgid "Choose what the key gives access to"
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__date
+msgid "Date"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__digest
+msgid "Digest"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__display_name
@@ -108,6 +136,11 @@ msgid "Enter a whole number greater than zero."
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__fingerprint
+msgid "Fingerprint"
+msgstr ""
+
+#. module: base_api_response
 #: model:ir.model.fields.selection,name:base_api_response.selection__res_users_apikeys_description__scope__rpc
 msgid "Full access"
 msgstr ""
@@ -118,6 +151,7 @@ msgid "HTTP Routing"
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__id
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__id
@@ -167,6 +201,11 @@ msgid "Record does not exist or has been deleted."
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__response
+msgid "Response"
+msgstr ""
+
+#. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__scope
 msgid "Scope"
 msgstr ""
@@ -213,6 +252,18 @@ msgstr ""
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key is not valid"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key was already used for another request"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The record is linked to other records."
 msgstr ""
@@ -233,6 +284,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The request conflicts with the current state"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The request was already carried out, but its answer cannot be repeated"
 msgstr ""
 
 #. module: base_api_response

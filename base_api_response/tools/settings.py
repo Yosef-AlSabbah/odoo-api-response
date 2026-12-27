@@ -18,6 +18,8 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = "base_api_response.default_page_size"
 MAX_PAGE_SIZE = "base_api_response.max_page_size"
 SIGNATURE_MAX_AGE = "base_api_response.signature_max_age"
+IDEMPOTENCY_MAX_AGE = "base_api_response.idempotency_max_age"
+IDEMPOTENCY_REQUIRED = "base_api_response.idempotency_required"
 ERROR_CODES = "base_api_response.error_codes"
 
 
@@ -34,14 +36,16 @@ def positive_int(text):
     return int(text) if re.fullmatch(r"0*[1-9][0-9]{0,17}", text) else None
 
 
-def get_positive_int(key, default):
+def get_positive_int(key, default, env=None):
     """Return a positive whole number from the system parameters.
 
     :param str key: the name of the system parameter.
     :param int default: the value to use when it is missing or not valid.
+    :param env: the environment to read it with, by default the one of the request.
+    :type env: odoo.api.Environment or None
     :rtype: int
     """
-    raw = _get_param(key)
+    raw = _get_param(key, env)
     if not raw:
         return default
     value = positive_int(raw.strip())
@@ -64,13 +68,25 @@ def error_codes_enabled():
     return False
 
 
-def _get_param(key):
+def idempotency_required():
+    """Tell whether every request that can change data needs an idempotency key.
+
+    :rtype: bool
+    """
+    return str2bool(_get_param(IDEMPOTENCY_REQUIRED) or "", False)
+
+
+def _get_param(key, env=None):
     """Return the text of a system parameter.
 
     :param str key: the name of the system parameter.
+    :param env: the environment, by default the one of the request.
+    :type env: odoo.api.Environment or None
     :return: the text, or ``None`` outside a request or without a database.
     :rtype: str or None
     """
-    if not request or request.env is None:
+    if env is None and request:
+        env = request.env
+    if env is None:
         return None
-    return request.env["ir.config_parameter"].sudo().get_param(key) or None
+    return env["ir.config_parameter"].sudo().get_param(key) or None
