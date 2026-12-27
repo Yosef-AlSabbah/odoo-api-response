@@ -4,6 +4,29 @@ The changes users will notice, newest first. The format follows [Keep a Changelo
 Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest follows
 [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+The next release works for any kind of caller, not only for users. Routes for users need no change.
+
+### Added
+
+- `set_caller` and `get_caller`: a contact, a device or any other record can be the caller of a request, without a user account.
+- `callers` on a route, and **Accepted callers** in the settings, to accept only some kinds of callers.
+- `StandardResponse.error(..., keep_changes=True)` to save changes together with an error, such as a failed attempt.
+- `base_api_response_key`, a separate and optional module: API keys for any record, with `auth="caller_key"`.
+
+### Changed
+
+- An idempotency key belongs to the caller, not only to the user. The keys of users stay valid.
+- Uploads and forms need no CSRF token when `set_caller(..., from_header=True)` was used.
+
+### Fixed
+
+- Callers without a user account no longer share their idempotency keys, once `set_caller` names them. With
+  `idempotency="optional"`, one could get the answer of another.
+- An `ApiError` in an authentication method of another module reaches the client with its own message, status, code and
+  headers. It was answered with "Access denied".
+
 ## 19.0.1.2.0 - 2026-12-27
 
 ### Added

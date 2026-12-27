@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_api_response_key,Administrators see and revoke keys,model_api_response_key,base.group_system,1,0,0,1
+access_api_response_key_create,Administrators create keys,model_api_response_key_create,base.group_system,1,1,1,1
+access_api_response_key_show,Administrators see a new key once,model_api_response_key_show,base.group_system,1,0,1,0

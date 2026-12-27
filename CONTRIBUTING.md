@@ -35,8 +35,8 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-This runs ruff, `pylint-odoo` and a check that the example in the README is the code of
-`.github/test_addons/test_base_api_response/controllers/contacts.py`. If you change one of the two, copy it to the other.
+This runs ruff, `pylint-odoo` and a check that the examples in the README are the code of
+`contacts.py` and `callers.py` in `.github/test_addons`. If you change one, copy it to the other place.
 
 CI also runs CodeQL, a review of new dependencies and `pip-audit`. Do not write about a vulnerability in a public issue or
 pull request: read [SECURITY.md](.github/SECURITY.md).
@@ -48,10 +48,10 @@ Run this from the folder of Odoo, with a new database name:
 ```bash
 ./odoo-bin -d test_db \
     --addons-path=addons,/path/to/odoo-api-response,/path/to/odoo-api-response/.github/test_addons \
-    -i test_base_api_response --test-tags /test_base_api_response --stop-after-init
+    -i test_base_api_response_key --test-tags /test_base_api_response,/test_base_api_response_key --stop-after-init
 ```
 
-The tests are a module of their own, `.github/test_addons/test_base_api_response`, because they need routes and a model.
+Each module has a test module of its own in `.github/test_addons`, because the tests need routes and models.
 The tests of a behaviour go in its `tests` folder, and the routes they call in `controllers/main.py`. A bug fix needs a test that fails without it.
 
 ## Where things are
@@ -65,6 +65,8 @@ The tests of a behaviour go in its `tests` folder, and the routes they call in `
 | `doc` | the guide for people who call an API |
 
 `tools` never imports from `http`.
+
+`base_api_response_key` is a separate, optional module with API keys for any record. `base_api_response` never depends on it.
 
 ## Rules of the code
 

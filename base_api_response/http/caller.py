@@ -50,12 +50,7 @@ def set_caller(record, from_header=False):
                     raise ApiError("Signed out", status_code=401, code="signed_out")
                 set_caller(device, from_header=True)
     """
-    if not isinstance(record, BaseModel):
-        raise TypeError(f"The caller must be a record, not {type(record).__name__}.")
-    if len(record) != 1 or not isinstance(record.id, int):
-        raise ValueError(f"The caller must be one saved record, not {record!r}.")
-    if record._name == USER_MODEL and record.sudo()._is_public():
-        raise ValueError("The public user stands for everyone, so it cannot be the caller.")
+    check_record(record)
     _check_request()
     # Not the record itself: its environment can have more rights, and ends when Odoo retries the request.
     request.standardized_caller = (record._name, record.id, from_header)
@@ -84,6 +79,22 @@ def get_caller():
     if request.env is None or not request.env.uid or request.env.user._is_public():
         return None
     return request.env[USER_MODEL].browse(request.env.uid)
+
+
+def check_record(record):
+    """Refuse anything that cannot be a caller.
+
+    :param record: the value to check.
+    :raise TypeError: if it is not a record.
+    :raise ValueError: if it is not exactly one saved record, or if it is the
+        public user, which stands for everyone.
+    """
+    if not isinstance(record, BaseModel):
+        raise TypeError(f"The caller must be a record, not {type(record).__name__}.")
+    if len(record) != 1 or not isinstance(record.id, int):
+        raise ValueError(f"The caller must be one saved record, not {record!r}.")
+    if record._name == USER_MODEL and record.sudo()._is_public():
+        raise ValueError("The public user stands for everyone, so it cannot be the caller.")
 
 
 def forget_caller():

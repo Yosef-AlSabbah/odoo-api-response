@@ -1,0 +1,280 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#
+# 	* base_api_response_key
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 08:29+0000\n"
+"PO-Revision-Date: 2026-12-27 08:29+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: base_api_response_key
+#: model:ir.model.fields,help:base_api_response_key.field_api_response_key__scope
+msgid "A key with a scope opens only the routes that ask for this scope."
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid "API Key"
+msgstr ""
+
+#. module: base_api_response_key
+#. odoo-python
+#: code:addons/base_api_response_key/wizard/api_response_key_create.py:0
+msgid "API Key Ready"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model,name:base_api_response_key.model_api_response_key
+msgid "API Key of a Record"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.actions.act_window,name:base_api_response_key.api_response_key_action
+#: model:ir.ui.menu,name:base_api_response_key.api_response_key_menu
+msgid "API Keys of Records"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "All routes"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid "Copy the key now"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model,name:base_api_response_key.model_api_response_key_create
+msgid "Create an API Key for a Record"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "Create key"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_list
+msgid "Created"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__create_uid
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__create_date
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__name
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__name
+msgid "Description"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__display_name
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__display_name
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_show__display_name
+#: model:ir.model.fields,field_description:base_api_response_key.field_ir_http__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid "Done"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__expiration_date
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__expiration_date
+msgid "Expiration Date"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.actions.act_window,help:base_api_response_key.api_response_key_action
+msgid ""
+"Give a contact, a vehicle, a device or any other record a key to call your "
+"API without a user account."
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model,name:base_api_response_key.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__id
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__id
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_show__id
+#: model:ir.model.fields,field_description:base_api_response_key.field_ir_http__id
+msgid "ID"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid ""
+"It is not shown again. Anyone who has it can call the API in the name of the"
+" record."
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_show__key
+msgid "Key"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__key_hash
+msgid "Key Hash"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__key_index
+msgid "Key Index"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__write_uid
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__write_date
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__last_used
+msgid "Last Used"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__res_model
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_search
+msgid "Model"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "Never"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_search
+msgid "Never used"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.actions.act_window,name:base_api_response_key.api_response_key_create_action
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "New API Key"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_list
+msgid "New API key"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.actions.act_window,help:base_api_response_key.api_response_key_action
+msgid "No API keys yet"
+msgstr ""
+
+#. module: base_api_response_key
+#. odoo-python
+#: code:addons/base_api_response_key/models/api_response_key.py:0
+msgid "Only administrators can create API keys for records."
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__caller
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__caller
+msgid "Record"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__res_id
+msgid "Record ID"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_list
+msgid "Revoke"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key__scope
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_create__scope
+msgid "Scope"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model,name:base_api_response_key.model_api_response_key_show
+msgid "Show an API Key of a Record"
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,field_description:base_api_response_key.field_api_response_key_show__signing_secret
+msgid "Signing Secret"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid "Signing secret"
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_show_view_form
+msgid ""
+"Some routes only accept signed requests. Sign them with this secret, and "
+"never send it."
+msgstr ""
+
+#. module: base_api_response_key
+#. odoo-python
+#: code:addons/base_api_response_key/models/api_response_key.py:0
+msgid "The expiration date has already passed."
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid ""
+"The key belongs to the record you choose, which needs no user account. It "
+"only opens the API routes made for such keys."
+msgstr ""
+
+#. module: base_api_response_key
+#: model:ir.model.fields,help:base_api_response_key.field_api_response_key__last_used
+msgid "The key can have been used up to one hour later."
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_view_list
+msgid "These keys stop working at once. This cannot be undone."
+msgstr ""
+
+#. module: base_api_response_key
+#: model_terms:ir.ui.view,arch_db:base_api_response_key.api_response_key_create_view_form
+msgid "What is this key for?"
+msgstr ""
