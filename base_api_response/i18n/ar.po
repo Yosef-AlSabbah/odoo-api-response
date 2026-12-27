@@ -18,6 +18,12 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/models/res_config_settings.py:0
+msgid "%s: enter a whole number greater than zero."
+msgstr "%s: أدخل عددًا صحيحًا أكبر من الصفر."
+
+#. module: base_api_response
 #: model:ir.model.fields,help:base_api_response.field_res_users_apikeys_description__scope
 msgid ""
 "A key with a scope works only on the routes that ask for that scope, and "
@@ -36,10 +42,26 @@ msgstr ""
 " محدود للأنظمة الأخرى."
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"A program that asks for more gets this many. Large pages make the system "
+"slower."
+msgstr ""
+"إذا طلب برنامج عددًا أكبر فسيحصل على هذا العدد. الصفحات الكبيرة تبطئ النظام."
+
+#. module: base_api_response
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "A record with the same values already exists."
 msgstr "يوجد سجل آخر بالقيم نفسها."
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"A request that is repeated within this time gets the first answer and is not"
+" carried out twice."
+msgstr ""
+"الطلب الذي يتكرر خلال هذه المدة يحصل على الإجابة الأولى ولا يُنفَّذ مرتين."
 
 #. module: base_api_response
 #. odoo-python
@@ -60,6 +82,11 @@ msgid "A signature is required"
 msgstr "التوقيع مطلوب"
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "API"
+msgstr "واجهة API"
+
+#. module: base_api_response
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_description
 msgid "API Key Description"
 msgstr "وصف مفتاح الواجهة البرمجية"
@@ -74,6 +101,13 @@ msgstr "طلب واجهة برمجية بمفتاح منع التكرار"
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Access denied"
 msgstr "تم رفض الدخول"
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Add a fixed name to every error, such as not_found, that programs can rely "
+"on."
+msgstr "إضافة اسم ثابت لكل خطأ، مثل not_found، يمكن للبرامج الاعتماد عليه."
 
 #. module: base_api_response
 #. odoo-python
@@ -92,6 +126,11 @@ msgstr "حدث خطأ"
 #: code:addons/base_api_response/http/idempotency.py:0
 msgid "An idempotency key is required"
 msgstr "مفتاح منع التكرار مطلوب"
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Answers"
+msgstr "الإجابات"
 
 #. module: base_api_response
 #. odoo-python
@@ -116,6 +155,11 @@ msgid "Choose what the key gives access to"
 msgstr "اختر ما يتيح المفتاح الوصول إليه"
 
 #. module: base_api_response
+#: model:ir.model,name:base_api_response.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__date
 msgid "Date"
 msgstr "التاريخ"
@@ -128,6 +172,7 @@ msgstr "بصمة المفتاح"
 #. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__display_name
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_show__display_name
@@ -139,6 +184,11 @@ msgstr "اسم العرض"
 #: code:addons/base_api_response/http/pagination.py:0
 msgid "Enter a whole number greater than zero."
 msgstr "أدخل عددًا صحيحًا أكبر من الصفر."
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_error_codes
+msgid "Error codes"
+msgstr "رموز الأخطاء"
 
 #. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__fingerprint
@@ -156,8 +206,18 @@ msgid "HTTP Routing"
 msgstr "مسار HTTP"
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"How far the time of a signed request may be from the clock of this system. "
+"Only for routes that ask for a signature."
+msgstr ""
+"أقصى فرق مسموح بين وقت الطلب الموقّع وساعة هذا النظام. يخص فقط المسارات التي"
+" تطلب توقيعًا."
+
+#. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__id
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__id
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_show__id
@@ -180,6 +240,26 @@ msgstr "صفحة غير صالحة"
 #: model_terms:ir.ui.view,arch_db:base_api_response.res_users_apikeys_show_view_form
 msgid "It is not shown again, and it stops working when you delete the key."
 msgstr "لن يظهر مرة أخرى، ويتوقف عن العمل عند حذف المفتاح."
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_page_size
+msgid "Items per page"
+msgstr "عدد العناصر في الصفحة"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_idempotency_hours
+msgid "Keep idempotency keys"
+msgstr "مدة الاحتفاظ بمفاتيح منع التكرار"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_signature_max_age
+msgid "Maximum age of a signature"
+msgstr "أقصى عمر للتوقيع"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_max_page_size
+msgid "Maximum items per page"
+msgstr "الحد الأقصى للعناصر في الصفحة"
 
 #. module: base_api_response
 #. odoo-python
@@ -206,6 +286,25 @@ msgid "Record does not exist or has been deleted."
 msgstr "السجل غير موجود أو تم حذفه."
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Refuse requests that change data without an Idempotency-Key. Programs that "
+"do not send one stop working. Without this option, the key is optional."
+msgstr ""
+"رفض الطلبات التي تغيّر البيانات دون ترويسة Idempotency-Key. البرامج التي لا "
+"ترسلها ستتوقف عن العمل. بدون هذا الخيار يكون المفتاح اختياريًا."
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Repeated requests"
+msgstr "الطلبات المكررة"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_idempotency_required
+msgid "Require idempotency keys"
+msgstr "اشتراط مفتاح منع التكرار"
+
+#. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__response
 msgid "Response"
 msgstr "الإجابة"
@@ -225,6 +324,11 @@ msgstr "الخدمة غير متاحة مؤقتًا، يرجى المحاولة 
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_show
 msgid "Show API Key"
 msgstr "إظهار مفتاح الواجهة البرمجية"
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Signed requests"
+msgstr "الطلبات الموقّعة"
 
 #. module: base_api_response
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_show__signing_secret
@@ -336,6 +440,12 @@ msgid "Unsupported media type"
 msgstr "نوع المحتوى غير مدعوم"
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Used when a program asks for a list without saying how many items it wants."
+msgstr "يُستخدم عندما يطلب برنامج قائمة دون تحديد عدد العناصر."
+
+#. module: base_api_response
 #: model:ir.model,name:base_api_response.model_res_users_apikeys
 msgid "Users API Keys"
 msgstr "مفاتيح الواجهة البرمجية للمستخدمين"
@@ -351,3 +461,13 @@ msgstr "فشل التحقق من صحة البيانات"
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "You do not have permission to perform this action"
 msgstr "ليست لديك صلاحية لتنفيذ هذا الإجراء"
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "hours"
+msgstr "ساعة"
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "seconds"
+msgstr "ثانية"

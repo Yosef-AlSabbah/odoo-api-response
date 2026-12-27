@@ -145,7 +145,7 @@ raise ApiError("This product is out of stock", status_code=409, code="out_of_sto
 {"success": false, "message": "This product is out of stock", "code": "out_of_stock", "data": {}}
 ```
 
-To have a code in every error, turn on the setting `base_api_response.error_codes`. An error that names none then
+To have a code in every error, turn on **Error codes** in the settings. An error that names none then
 gets one by its status, such as `not_found`, `permission_denied` or `server_error`, and `validation_error` for status 400
 with `errors`.
 
@@ -270,17 +270,21 @@ Behind a proxy, set `proxy_mode = True` in the Odoo configuration so that the li
 
 ## Settings
 
-There is nothing to configure. To change a default, turn on the developer mode and create these under
-**Settings > Technical > System Parameters**. An argument of `paginate()` wins over the page sizes, and a page size that is not valid is ignored with a warning.
+Everything works without configuration. To change a default, open **Settings > API** in Odoo. No code, file or restart is
+needed, and each database has its own values.
 
-| System parameter | Default | Meaning |
-| --- | --- | --- |
-| `base_api_response.default_page_size` | 10 | page size when the client asks for none |
-| `base_api_response.max_page_size` | 100 | largest page size a client can get |
-| `base_api_response.signature_max_age` | 300 | how far the time of a signature may be from the clock of the server, in seconds |
-| `base_api_response.idempotency_required` | off | `True` refuses requests that change data without an `Idempotency-Key` |
-| `base_api_response.idempotency_max_age` | 86400 | how long a key and its answer are kept, in seconds; 86400 is one day |
-| `base_api_response.error_codes` | off | `True` adds a `code` to every error |
+| Option | Default | Meaning | System parameter |
+| --- | --- | --- | --- |
+| Items per page | 10 | page size when the client asks for none | `default_page_size` |
+| Maximum items per page | 100 | largest page size a client can get | `max_page_size` |
+| Error codes | off | add a `code` to every error | `error_codes` |
+| Require idempotency keys | off | refuse requests that change data without an `Idempotency-Key` | `idempotency_required` |
+| Keep idempotency keys | 24 hours | how long a key and its answer are kept | `idempotency_hours` |
+| Maximum age of a signature | 300 seconds | how far the time of a signature may be from the clock of the server | `signature_max_age` |
+
+To set them from a script, for example for a new database, use the system parameters. Their names start with
+`base_api_response.`, and a switch takes the text `True`. A number that is not valid is ignored with a warning. The page
+sizes you give to `paginate()` win over the settings.
 
 ## Authentication
 
@@ -405,7 +409,7 @@ The first request runs. Every repetition with the same key gets the same status 
 @api_route("/api/payments", auth="api_key", idempotency="required", methods=["POST"])
 ```
 
-To require keys on all routes, turn on the setting `base_api_response.idempotency_required`. Routes with `"off"` and
+To require keys on all routes, turn on **Require idempotency keys** in the settings. Routes with `"off"` and
 requests without a user are left out, unless their route says `"optional"` or `"required"`.
 
 - **Which requests.** All methods except `GET`, `HEAD`, `OPTIONS` and `TRACE`.
