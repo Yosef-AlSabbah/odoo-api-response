@@ -95,7 +95,7 @@ code, and fill in the `msgstr` lines. When a text in the code changes, export th
 There is one branch per Odoo version, and `19.0` is the main one. Work on `19.0` first. A maintainer then applies the
 change to `20.0` and `18.0`, or you can offer that in more pull requests.
 
-The code of both modules is the same on `19.0` and `18.0`, apart from the version in the manifest and one index. The other
+The code of both modules is the same on `19.0` and `18.0`, apart from the version in the manifest and two details of the keys. The other
 differences between those two are:
 
 | | `19.0` | `18.0` |
@@ -103,6 +103,7 @@ differences between those two are:
 | Route type of JSON-RPC, in the tests | `type="jsonrpc"` | `type="json"` |
 | SQL constraints, in the tests | `models.Constraint` | `_sql_constraints` |
 | Index on the owner of a key | `models.Index` | `index=True` on `res_id` |
+| Last use of a key, in tests of read-only routes | tried, and refused by Odoo | skipped, because Odoo would hang |
 | Names of the Odoo version and of the API key button in the README | Odoo 19 | Odoo 18 |
 | CI | Odoo 19.0 | Odoo 18.0, where `--without-demo` takes `all` and the module `auth_timeout` does not exist |
 
