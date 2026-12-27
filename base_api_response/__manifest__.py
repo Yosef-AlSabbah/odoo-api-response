@@ -7,5 +7,6 @@
     "website": "https://github.com/Yosef-AlSabbah/odoo-api-response",
     "license": "LGPL-3",
     "depends": ["base", "web"],
+    "data": ["views/res_users_apikeys_views.xml"],
     "images": ["static/description/banner.png"],
 }

@@ -6,7 +6,7 @@ from odoo.tools import mute_logger
 from ..controllers.main import SECRET
 from .common import ApiCase
 
-DISPATCHER_LOGGER = "odoo.addons.base_api_response.dispatcher"
+DISPATCHER_LOGGER = "odoo.addons.base_api_response.http.dispatcher"
 
 
 @tagged("post_install", "-at_install")

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_users_apikeys_description_view_form" model="ir.ui.view">
+        <field name="name">res.users.apikeys.description.form.scope</field>
+        <field name="model">res.users.apikeys.description</field>
+        <field name="inherit_id" ref="base.form_res_users_key_description" />
+        <field name="arch" type="xml">
+            <xpath expr="//footer" position="before">
+                <div invisible="available_scopes_count == 1">
+                    <h3 class="fw-bold">Choose what the key gives access to</h3>
+                    <field name="scope" />
+                    <p>A key with full access can do everything you can. Prefer a limited one for other systems.</p>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
