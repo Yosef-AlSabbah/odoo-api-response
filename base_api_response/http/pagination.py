@@ -29,7 +29,6 @@ _lt = LazyTranslate(__name__)
 PAGE_PARAM = "page"
 PAGE_SIZE_PARAM = "page_size"
 
-
 INVALID_PAGE = _lt("Invalid page")
 INVALID_PAGE_SIZE = _lt("Enter a whole number greater than zero.")
 

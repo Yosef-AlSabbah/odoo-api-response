@@ -11,7 +11,8 @@ Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest fol
 - Idempotency keys. A client that sends an `Idempotency-Key` header can repeat a request that changes data: it is carried
   out once, and the repetition gets the first answer.
 - `idempotency="required"` to refuse requests without a key on a route, and `idempotency="off"` to ignore the header.
-- The system parameters `base_api_response.idempotency_required` and `base_api_response.idempotency_max_age`.
+- **Settings > API**: every option of the module on one screen, in English and Arabic. The system parameters stay the same.
+- Options to require idempotency keys on all routes, and to choose how long they are kept.
 
 ### Changed
 

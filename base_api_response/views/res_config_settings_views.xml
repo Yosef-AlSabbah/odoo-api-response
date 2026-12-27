@@ -39,7 +39,7 @@
                             help="A request that is repeated within this time gets the first answer and is not carried out twice."
                         >
                             <field name="api_response_idempotency_hours" class="oe_inline" />
-                            <span>hours</span>
+                            <span class="ms-1">hours</span>
                         </setting>
                     </block>
                     <block title="Signed requests" name="api_response_signature">
@@ -48,7 +48,7 @@
                             help="How far the time of a signed request may be from the clock of this system. Only for routes that ask for a signature."
                         >
                             <field name="api_response_signature_max_age" class="oe_inline" />
-                            <span>seconds</span>
+                            <span class="ms-1">seconds</span>
                         </setting>
                     </block>
                 </app>

@@ -21,9 +21,11 @@ class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
     api_response_page_size = fields.Integer("Items per page", config_parameter=settings.PAGE_SIZE)
-    api_response_max_page_size = fields.Integer("Most items per page", config_parameter=settings.MAX_PAGE_SIZE)
+    api_response_max_page_size = fields.Integer("Maximum items per page", config_parameter=settings.MAX_PAGE_SIZE)
     api_response_error_codes = fields.Boolean("Error codes", config_parameter=settings.ERROR_CODES)
-    api_response_signature_max_age = fields.Integer("Age of a signature", config_parameter=settings.SIGNATURE_MAX_AGE)
+    api_response_signature_max_age = fields.Integer(
+        "Maximum age of a signature", config_parameter=settings.SIGNATURE_MAX_AGE
+    )
     api_response_idempotency_required = fields.Boolean(
         "Require idempotency keys", config_parameter=settings.IDEMPOTENCY_REQUIRED
     )
