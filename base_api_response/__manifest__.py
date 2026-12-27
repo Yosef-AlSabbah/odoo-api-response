@@ -1,7 +1,7 @@
 {
     "name": "Standardized API Responses",
     "summary": "One JSON format for HTTP API routes: errors, pagination, API keys, signing, idempotency keys",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.0",
     "category": "Technical",
     "author": "Sudoo.sh, Yousef M. Y. Al Sabbah",
     "website": "https://sudoo.sh",
