@@ -198,6 +198,12 @@ class TestKeyManagement(KeyCase):
         self.assertTrue(self.Key.with_user(self.user).sudo()._generate(self.contact, "x"))
         self.assertTrue(self.Key.with_user(self.env.ref("base.user_admin"))._generate(self.contact, "x"))
 
+    def test_kinds_to_choose_from(self):
+        kinds = dict(self.env["api.response.key.create"]._selection_caller())
+        self.assertLessEqual({DEVICE, "my.device", "res.partner", "res.users"}, kinds.keys())
+        for internal in ("_unknown", "base", "ir.http", "ir.model", "ir.qweb.field.text", "api.response.key"):
+            self.assertNotIn(internal, kinds)
+
     def test_keys_cannot_be_changed(self):
         admin = self.stored.with_user(self.env.ref("base.user_admin"))
         with self.assertRaises(AccessError):

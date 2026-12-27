@@ -26,6 +26,7 @@ The next release works for any kind of caller, not only for users. Routes for us
   `idempotency="optional"`, one could get the answer of another.
 - An `ApiError` in an authentication method of another module reaches the client with its own message, status, code and
   headers. It was answered with "Access denied".
+- The signing secret of a new key is shown in full on a phone.
 
 ## 19.0.1.2.0 - 2026-12-27
 

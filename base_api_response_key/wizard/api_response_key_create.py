@@ -6,6 +6,8 @@ from odoo.addons.base.models.res_users import check_identity
 
 from ..models.ir_http import CALLER_KEY_AUTH
 
+INTERNAL_MODELS = ("ir.", "api.response.")
+
 
 class ApiResponseKeyCreate(models.TransientModel):
     """Ask for the owner of a new key."""
@@ -20,11 +22,18 @@ class ApiResponseKeyCreate(models.TransientModel):
 
     @api.model
     def _selection_caller(self):
-        """Return the models whose records can have a key.
+        """Return the models to choose from: those that store records of a business.
+
+        The internal models of Odoo would only make the list long. Code can
+        still give any record a key.
 
         :rtype: list[tuple[str, str]]
         """
-        return self.env["api.response.key"]._selection_caller()
+        return [
+            (name, description)
+            for name, description in self.env["api.response.key"]._selection_caller()
+            if name in self.env and self.env[name]._auto and not name.startswith(INTERNAL_MODELS)
+        ]
 
     # Odoo asks for the password first, as for the API keys of users.
     @check_identity
