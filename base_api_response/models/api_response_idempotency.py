@@ -60,7 +60,7 @@ class ApiResponseIdempotency(models.Model):
         return known
 
     @api.model
-    def _register(self, digest, fingerprint):
+    def _remember(self, digest, fingerprint):
         """Write down that a request with this key is carried out now.
 
         :param str digest: the hash of the user and the key.

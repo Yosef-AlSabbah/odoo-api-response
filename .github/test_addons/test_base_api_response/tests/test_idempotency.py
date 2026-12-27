@@ -244,10 +244,10 @@ class TestIdempotency(ApiCase):
             )
             try:
                 self.assertFalse(late_requests._find(digest))
-                early_requests._register(digest, "a")
+                early_requests._remember(digest, "a")
                 early.commit()
                 with self.assertRaises(SerializationFailure):
-                    late_requests._register(digest, "a")
+                    late_requests._remember(digest, "a")
                 late.rollback()
                 self.assertTrue(late_requests._find(digest))
             finally:
