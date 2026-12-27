@@ -24,6 +24,16 @@ msgstr ""
 
 #. module: base_api_response
 #: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "<span class=\"ms-1\">hours</span>"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "<span class=\"ms-1\">seconds</span>"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
 msgid ""
 "A program that asks for more gets this many. Large pages make the system "
 "slower."
@@ -419,14 +429,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "You do not have permission to perform this action"
-msgstr ""
-
-#. module: base_api_response
-#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
-msgid "hours"
-msgstr ""
-
-#. module: base_api_response
-#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
-msgid "seconds"
 msgstr ""
