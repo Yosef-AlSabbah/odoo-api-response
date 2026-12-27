@@ -3,7 +3,7 @@
     "summary": "Routes and models used to test Standardized API Responses. Not for production.",
     "version": "18.0.1.0.0",
     "category": "Hidden/Tests",
-    "author": "Yousef M. Y. Al Sabbah",
+    "author": "Sudoo.sh, Yousef M. Y. Al Sabbah",
     "website": "https://github.com/Yosef-AlSabbah/odoo-api-response",
     "license": "LGPL-3",
     "depends": ["base_api_response"],

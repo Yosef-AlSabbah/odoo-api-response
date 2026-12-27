@@ -153,7 +153,10 @@ class TestAuthentication(ApiCase):
             self.rpc("res.users.identitycheck", "write", [check, {"password": "sr_user_password"}])
         action = self.rpc("res.users.identitycheck", "run_check", [check], {"password": "sr_user_password"})
         self.logout()
-        return action["context"]["default_key"]
+        key = action["context"]["default_key"]
+        secret = self.env["res.users.apikeys"]._signing_secret(key)
+        self.assertEqual(action["context"]["default_signing_secret"], secret)
+        return key
 
     @mute_logger("odoo.http", IR_HTTP_LOGGER)
     def test_screen_limits_the_key(self):
