@@ -17,6 +17,7 @@ _logger = logging.getLogger(__name__)
 
 PAGE_SIZE = "base_api_response.default_page_size"
 MAX_PAGE_SIZE = "base_api_response.max_page_size"
+SIGNATURE_MAX_AGE = "base_api_response.signature_max_age"
 ERROR_CODES = "base_api_response.error_codes"
 
 

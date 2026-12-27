@@ -31,14 +31,20 @@ def api_route(url=None, **routing):
     With ``bearer_scope="orders"`` the route takes keys made for the scope
     ``orders``; without it, keys made for ``rpc``.
 
+    ``signed=True`` also asks for the signature that
+    :func:`~..tools.signing.sign_request` makes. For senders that sign in their
+    own way, such as webhooks, give a function that receives the request and
+    returns whether the signature is right. It works with any ``auth``.
+
     A module that extends the controller overrides the method in the usual way.
     ``super()`` returns the plain data, not a response.
 
     :param url: one or several paths. Leave it out when overriding a method.
     :type url: str or list[str] or None
     :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
-        ``methods``, ``cors``, ``csrf``, ``readonly`` and
-        ``bearer_scope``. Odoo requires the last with ``auth="bearer"``.
+        ``methods``, ``cors``, ``csrf``, ``readonly``,
+        ``bearer_scope`` and ``signed``. Odoo requires ``bearer_scope`` with
+        ``auth="bearer"``.
     :return: the decorator.
     :raise TypeError: if ``type`` is given.
 

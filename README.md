@@ -169,12 +169,13 @@ Import these from `odoo.addons.base_api_response`. The docstrings describe every
 
 | Name | Use |
 | --- | --- |
-| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and `auth="api_key"` |
+| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and adds `auth="api_key"` and `signed` |
 | `StandardResponse.success(data, message, meta, status_code, headers)` | choose the message, status or headers |
 | `StandardResponse.error(message, errors, status_code, headers, code)` | return an error |
 | `ApiError(message, errors, status_code, headers, code)` | raise an error, from any depth; can be subclassed |
 | `paginate(records, domain, fields, ...)` | search and return one page of records |
 | `resolve_page(count, ...)`, `StandardResponse.paginated(data, page)` | page through anything else |
+| `sign_request(secret, method, target, body)` | make the headers that sign a request |
 | `serialize(records, fields)` | convert records to dictionaries, with only the fields you name |
 
 A controller can return:
@@ -278,6 +279,7 @@ There is nothing to configure. To change a default, turn on the developer mode a
 | --- | --- | --- |
 | `base_api_response.default_page_size` | 10 | page size when the client asks for none |
 | `base_api_response.max_page_size` | 100 | largest page size a client can get |
+| `base_api_response.signature_max_age` | 300 | how far the time of a signature may be from the clock of the server, in seconds |
 | `base_api_response.error_codes` | off | `True` adds a `code` to every error |
 
 ## Authentication
@@ -345,11 +347,55 @@ versions, keys with full access open the routes of every scope.
 A read-only key gets status 403 when the controller writes. Send it in `Authorization`: in `X-API-Key` it is refused,
 because Odoo would not notice that it is read-only.
 
+### Signed requests
+
+For sensitive routes, ask the client to sign each request as well:
+
+```python
+@api_route("/api/orders", auth="api_key", signed=True, methods=["POST"])
+```
+
+A request that was changed on the way, or that is more than five minutes old, gets status 401 and a `code` that says why:
+`signature_required`, `signature_expired` or `signature_invalid`.
+
+The client signs with a signing secret. Odoo shows it once, next to the new key, if a route with `signed=True` is
+installed. It is computed from the key and the secret of the database, so it is not stored, someone who only finds the
+key cannot sign, and deleting the key ends both. For a key you create in code, use
+`env["res.users.apikeys"]._signing_secret(key)`. Signing secrets stop working in a copy of the database.
+
+To call such a route from Python, for example from another Odoo:
+
+```python
+from odoo.addons.base_api_response import sign_request
+
+headers = {"X-API-Key": key, **sign_request(secret, "POST", "/api/orders", body)}
+```
+
+The same request can be sent again within the five minutes. If that would do harm, take a unique reference from the client
+and refuse one you already have. Always use HTTPS: the signature does not hide anything.
+
+A webhook usually has a signature of its own. Give a function that checks it. It receives the request, and works with any
+`auth`:
+
+```python
+def is_from_shop(request):
+    expected = hmac.new(SECRET, request.httprequest.get_data(), "sha256").hexdigest()
+    return hmac.compare_digest(expected, request.httprequest.headers.get("X-Shop-Signature", ""))
+
+
+@api_route("/api/shop/webhook", auth="public", signed=is_from_shop, methods=["POST"])
+```
+
+### A guide for the people who call your API
+
+[Calling the API](base_api_response/doc/calling_the_api.md) explains how to get a key, send and sign requests, and read
+answers and errors, with examples in Python, JavaScript and shell. Send it to them, or copy it and put in your own paths.
+
 ## CSRF, CORS and rate limits
 
 A request that another website could make a browser send needs the CSRF token of Odoo in `csrf_token`. This concerns
-forms and requests without a body or content type. JSON requests, `auth="bearer"` and `auth="api_key"` need none. For a webhook that sends
-a form, set `csrf=False` and check the signature of the sender yourself.
+forms and requests without a body or content type. JSON requests, `auth="bearer"`, `auth="api_key"`
+and signed requests need none.
 
 `cors="*"` works as in any Odoo route, and error answers have the header as well. Set rate limits in your proxy.
 
@@ -409,3 +455,7 @@ Bug reports, translations and code are welcome. Start with [CONTRIBUTING.md](CON
 
 [LGPL-3.0](LICENSE), which builds on the [GPL-3.0](COPYING). You can use the module from proprietary modules. If you
 distribute a changed version of this module itself, share the changes under the same licence.
+
+---
+
+<sub>Copyright (c) 2026 Yousef M. Y. Al Sabbah, LGPL-3 licence. Published by <a href="https://sudoo.sh">Sudoo.sh</a>; support: <a href="mailto:support@sudoo.sh">support@sudoo.sh</a>. Odoo is a trademark of Odoo S.A.</sub>

@@ -48,7 +48,7 @@ def authenticate_api_key():
     if not routing:
         # The scope would be ignored. Odoo logs this and denies the access.
         raise RuntimeError('auth="api_key" is only for routes declared with api_route().')
-    key = _read_key(request.httprequest.headers)
+    key = read_api_key(request.httprequest.headers)
     if not key:
         raise _unauthorized(KEY_REQUIRED)
     if is_readonly_api_key(key) and not request.bearer_readonly:
@@ -64,7 +64,7 @@ def authenticate_api_key():
     request.session.can_save = False
 
 
-def _read_key(headers):
+def read_api_key(headers):
     """Return the key of the request. ``Authorization`` wins over ``X-API-Key``.
 
     :param headers: the headers of the request.

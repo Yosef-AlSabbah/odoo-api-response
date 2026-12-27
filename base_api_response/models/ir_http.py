@@ -49,6 +49,13 @@ class IrHttp(models.AbstractModel):
         authenticate_api_key()
         cls._authenticate_explicit(dict(routing, auth="user"))
 
+    def _has_signed_routes(self):
+        """Tell whether a route needs the signature of this module.
+
+        :rtype: bool
+        """
+        return any(rule.endpoint.routing.get("signed") is True for rule in self.routing_map().iter_rules())
+
     @classmethod
     def _standardized_routing_of_path(cls, path_info, methods):
         """Return the options of a path if all its routes opted in.

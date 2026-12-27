@@ -136,6 +136,39 @@ class TestAuthentication(ApiCase):
 
     # The screen
 
+    def rpc(self, model, method, args, context=None):
+        """Call a method like the web client does, and return its result."""
+        params = {"model": model, "method": method, "args": args, "kwargs": {"context": context or {}}}
+        body = {"jsonrpc": "2.0", "method": "call", "params": params}
+        answer = self.call("POST", f"/web/dataset/call_kw/{model}/{method}", json=body).json()
+        self.assertNotIn("error", answer)
+        return answer["result"]
+
+    def create_key_on_screen(self, scope):
+        """Fill in the form, confirm the password and return the key."""
+        self.login()
+        wizard_id = self.rpc("res.users.apikeys.description", "create", [{"name": scope, "scope": scope}])
+        action = self.rpc("res.users.apikeys.description", "make_key", [[wizard_id]])
+        self.assertEqual(action["res_model"], "res.users.identitycheck")
+        check = [action["res_id"]]
+        action = self.rpc("res.users.identitycheck", "run_check", [check], {"password": "sr_user_password"})
+        self.logout()
+        key = action["context"]["default_key"]
+        secret = self.env["res.users.apikeys"]._signing_secret(key)
+        self.assertEqual(action["context"]["default_signing_secret"], secret)
+        return key
+
+    @mute_logger("odoo.http", IR_HTTP_LOGGER)
+    def test_screen_limits_the_key(self):
+        key = self.create_key_on_screen("test_api")
+        self.assertSuccess(self.get("/test_api/key/scoped", key), "sr_user")
+        self.assertError(self.get("/test_api/key", key), *INVALID)
+
+    def test_screen_default_scope(self):
+        key = self.create_key_on_screen("rpc")
+        self.assertEqual(self.user.api_key_ids.scope, "rpc")
+        self.assertSuccess(self.get("/test_api/bearer", key), "sr_user")
+
     def test_screen_offers_the_scopes(self):
         wizard = self.env["res.users.apikeys.description"].create({"name": "x"})
         self.assertEqual((wizard.scope, wizard.available_scopes_count), ("rpc", 2))

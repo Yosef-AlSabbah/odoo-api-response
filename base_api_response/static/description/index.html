@@ -1,30 +1,35 @@
-<section class="container py-5">
-    <div class="row">
-        <div class="col-lg-8 offset-lg-2">
-            <h1>Standardized API Responses</h1>
-            <p class="lead">
-                For developers who write HTTP API routes in Odoo. Declare a route with <code>api_route</code>, return
-                plain data, and every answer has the same JSON shape: success, errors and pages of records.
-            </p>
-        </div>
-    </div>
+<section style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;max-width:1100px;margin:0 auto">
+<section class="oe_container" style="background:linear-gradient(180deg,#F6EFF4 0%,#ffffff 100%);border-radius:18px;padding:44px 24px 36px;margin-bottom:30px">
+<div class="oe_row" style="text-align:center">
+<p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#714B67;margin:0 0 10px">For developers &#183; HTTP API</p>
+<h2 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:36px;font-weight:800;color:#1E1A1D;margin:0 0 14px">Standardized API Responses</h2>
+<p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:18px;line-height:1.55;color:#5E5560;max-width:760px;margin:0 auto 22px">One JSON format for your custom HTTP API routes on Odoo 20: success, errors and pages of records, with API keys and signed requests.</p>
+<div>
+<span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:inline-block;background:#fff;border:1px solid #E7DFE5;border-radius:999px;padding:6px 14px;margin:4px;font-size:13.5px;color:#4A2F43">One JSON format</span>
+<span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:inline-block;background:#fff;border:1px solid #E7DFE5;border-radius:999px;padding:6px 14px;margin:4px;font-size:13.5px;color:#4A2F43">API keys with scopes</span>
+<span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:inline-block;background:#fff;border:1px solid #E7DFE5;border-radius:999px;padding:6px 14px;margin:4px;font-size:13.5px;color:#4A2F43">Signed requests</span>
+<span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:inline-block;background:#fff;border:1px solid #E7DFE5;border-radius:999px;padding:6px 14px;margin:4px;font-size:13.5px;color:#4A2F43">English and Arabic</span>
+<span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:inline-block;background:#fff;border:1px solid #E7DFE5;border-radius:999px;padding:6px 14px;margin:4px;font-size:13.5px;color:#4A2F43">Free, LGPL-3</span>
+</div>
+</div>
 </section>
-
-<section class="container py-4">
-    <div class="row">
-        <div class="col-lg-8 offset-lg-2">
-            <h2>A route</h2>
-<pre><code>from odoo import http
+<ul class="nav nav-tabs justify-content-center" role="tablist" style="border-color:#E7DFE5">
+<li class="nav-item" role="presentation"><a class="nav-link active" data-bs-toggle="tab" href="#bar-overview" role="tab" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-weight:600;font-size:15px;color:#714B67">Overview</a></li>
+<li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#bar-auth" role="tab" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-weight:600;font-size:15px;color:#714B67">Authentication</a></li>
+<li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#bar-setup" role="tab" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-weight:600;font-size:15px;color:#714B67">Setup</a></li>
+<li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#bar-faq" role="tab" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-weight:600;font-size:15px;color:#714B67">FAQ</a></li>
+</ul>
+<div class="tab-content">
+<div class="tab-pane fade show active" id="bar-overview" role="tabpanel" style="padding:34px 4px 10px">
+<h3 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:22px;font-weight:700;color:#1E1A1D;margin:0 0 18px">Return data. The answer takes care of itself.</h3><pre style="background:#F7F5F7;border:1px solid #E7DFE5;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.55;color:#1E1A1D;margin:0 0 22px;overflow:auto"><code>from odoo import http
 from odoo.http import request
 from odoo.addons.base_api_response import api_route, paginate
 
 
 class ContactApi(http.Controller):
-    @api_route("/api/contacts", auth="bearer", bearer_scope="rpc", methods=["GET"])
+    @api_route("/api/contacts", auth="api_key", methods=["GET"])
     def list_contacts(self):
-        return paginate(request.env["res.partner"], [], ["id", "name"])</code></pre>
-            <h2>Its answer</h2>
-<pre><code>{
+        return paginate(request.env["res.partner"], [], ["id", "name"])</code></pre><pre style="background:#F7F5F7;border:1px solid #E7DFE5;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.55;color:#1E1A1D;margin:0 0 22px;overflow:auto"><code>{
   "success": true,
   "message": "Operation successful",
   "data": [{"id": 7, "name": "Azure Interior"}],
@@ -34,36 +39,32 @@ class ContactApi(http.Controller):
       "total_pages": 1, "current_page": 1, "page_size": 10
     }
   }
-}</code></pre>
-        </div>
-    </div>
+}</code></pre><div class="row">
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">One format</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">Success, errors and pages of records have the same keys, with real HTTP status codes.</p></div></div>
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">API keys</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">Protect a route with the API keys of Odoo, and limit a key to some of your routes.</p></div></div>
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">Signed requests</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">Optional. A changed or old request is refused. Webhooks can bring their own check.</p></div></div>
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">Nothing leaks</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">Model names, record ids and tracebacks stay in the Odoo log, not in the answer.</p></div></div>
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">Safe writes</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">An error rolls back the database, and Odoo still retries concurrent updates.</p></div></div>
+<div class="col-md-6 col-lg-4 mb-4"><div style="height:100%;border:1px solid #E7DFE5;border-radius:14px;padding:22px 22px 18px;background:#fff"><div style="width:34px;height:4px;border-radius:2px;background:#714B67;margin-bottom:14px"></div><h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:700;color:#1E1A1D;margin:0 0 8px">Only your routes</h4><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#5E5560;margin:0">The web client, website, portal and other modules work as before.</p></div></div>
+</div>
+</div>
+<div class="tab-pane fade" id="bar-auth" role="tabpanel" style="padding:34px 4px 10px">
+<h3 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:22px;font-weight:700;color:#1E1A1D;margin:0 0 18px">API keys</h3><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.65;color:#5E5560;margin:0 0 16px">A route with <code>auth="api_key"</code> takes the key from <code>Authorization: Bearer</code> or <code>X-API-Key</code>, and runs with the rights of the user who owns it. These are Odoo's own keys: only their hash is stored, they can expire, and users delete them in their preferences.</p><pre style="background:#F7F5F7;border:1px solid #E7DFE5;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.55;color:#1E1A1D;margin:0 0 22px;overflow:auto"><code>@api_route("/api/orders", auth="api_key", bearer_scope="orders", methods=["GET"])</code></pre><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.65;color:#5E5560;margin:0 0 16px">A key made for <code>orders</code> opens only the routes with that scope, and nothing else in Odoo. On Odoo 20 this choice is part of Odoo.</p><h3 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:22px;font-weight:700;color:#1E1A1D;margin:0 0 18px">Signed requests</h3><pre style="background:#F7F5F7;border:1px solid #E7DFE5;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.55;color:#1E1A1D;margin:0 0 22px;overflow:auto"><code>@api_route("/api/orders", auth="api_key", signed=True, methods=["POST"])</code></pre><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.65;color:#5E5560;margin:0 0 16px">The client signs the time, the method, the address and the body with a secret that belongs to its key. The secret is shown once, next to the new key, and is never sent.</p><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.65;color:#5E5560;margin:0 0 16px">For a webhook whose sender signs in its own way, give a function instead of <code>True</code>.</p>
+</div>
+<div class="tab-pane fade" id="bar-setup" role="tabpanel" style="padding:34px 4px 10px">
+<h3 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:22px;font-weight:700;color:#1E1A1D;margin:0 0 18px">Get started</h3><ol style="list-style:none;padding:0;margin:0"><li style="display:flex;gap:14px;margin-bottom:14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#F6EFF4;color:#714B67;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">1</span><span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E1A1D;padding-top:3px">Install <b>Standardized API Responses</b>, and add <i>base_api_response</i> to the <i>depends</i> of your module.</span></li><li style="display:flex;gap:14px;margin-bottom:14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#F6EFF4;color:#714B67;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">2</span><span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E1A1D;padding-top:3px">Write a controller with <b>api_route</b>, as in the Overview.</span></li><li style="display:flex;gap:14px;margin-bottom:14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#F6EFF4;color:#714B67;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">3</span><span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E1A1D;padding-top:3px">Create an API key in your user preferences, under <b>Security</b>.</span></li><li style="display:flex;gap:14px;margin-bottom:14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#F6EFF4;color:#714B67;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">4</span><span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E1A1D;padding-top:3px">Call the route with the key in the header <i>X-API-Key</i>.</span></li><li style="display:flex;gap:14px;margin-bottom:14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#F6EFF4;color:#714B67;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">5</span><span style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E1A1D;padding-top:3px">Give the people who call your API <a href="https://github.com/Yosef-AlSabbah/odoo-api-response/blob/20.0/base_api_response/doc/calling_the_api.md" style="color:#714B67;font-weight:600">the guide for API users</a>. It has examples for Python, JavaScript and the shell.</span></li></ol>
+</div>
+<div class="tab-pane fade" id="bar-faq" role="tabpanel" style="padding:34px 4px 10px">
+<div style="border-bottom:1px solid #E7DFE5"><a href="#bar-faq-0" data-bs-toggle="collapse" role="button" aria-expanded="false" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:block;padding:16px 4px;font-size:15.5px;font-weight:600;color:#1E1A1D;text-decoration:none">Does it do anything without my own code?</a><div class="collapse" id="bar-faq-0"><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#5E5560;padding:0 4px 16px;margin:0">No. It is a library for developers who write API routes.</p></div></div>
+<div style="border-bottom:1px solid #E7DFE5"><a href="#bar-faq-1" data-bs-toggle="collapse" role="button" aria-expanded="false" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:block;padding:16px 4px;font-size:15.5px;font-weight:600;color:#1E1A1D;text-decoration:none">Does it change the existing routes of Odoo?</a><div class="collapse" id="bar-faq-1"><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#5E5560;padding:0 4px 16px;margin:0">No. Only routes declared with api_route use the format.</p></div></div>
+<div style="border-bottom:1px solid #E7DFE5"><a href="#bar-faq-2" data-bs-toggle="collapse" role="button" aria-expanded="false" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:block;padding:16px 4px;font-size:15.5px;font-weight:600;color:#1E1A1D;text-decoration:none">Does it work with Odoo Community?</a><div class="collapse" id="bar-faq-2"><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#5E5560;padding:0 4px 16px;margin:0">Yes. It is tested with Community, and uses nothing that is only in Enterprise.</p></div></div>
+<div style="border-bottom:1px solid #E7DFE5"><a href="#bar-faq-3" data-bs-toggle="collapse" role="button" aria-expanded="false" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:block;padding:16px 4px;font-size:15.5px;font-weight:600;color:#1E1A1D;text-decoration:none">Does it limit the number of requests?</a><div class="collapse" id="bar-faq-3"><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#5E5560;padding:0 4px 16px;margin:0">No. Set a rate limit in your proxy.</p></div></div>
+<div style="border-bottom:1px solid #E7DFE5"><a href="#bar-faq-4" data-bs-toggle="collapse" role="button" aria-expanded="false" style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;display:block;padding:16px 4px;font-size:15.5px;font-weight:600;color:#1E1A1D;text-decoration:none">Is it free?</a><div class="collapse" id="bar-faq-4"><p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#5E5560;padding:0 4px 16px;margin:0">Yes, under the LGPL-3 licence.</p></div></div>
+</div>
+</div>
+<section style="margin-top:36px;border-top:1px solid #E7DFE5;padding-top:26px;text-align:center">
+<h4 style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:18px;font-weight:700;color:#1E1A1D;margin:0 0 8px">Questions or a problem?</h4>
+<p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:15px;color:#5E5560;margin:0 0 6px">Write to <a href="mailto:support@sudoo.sh" style="color:#714B67;font-weight:600">support@sudoo.sh</a> or open an issue on <a href="https://github.com/Yosef-AlSabbah/odoo-api-response/issues" style="color:#714B67;font-weight:600">GitHub</a>, with your Odoo version and the steps to reproduce.</p>
+<p style="font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif;font-size:13px;color:#5E5560;margin:14px 0 0">Free software by Yousef M. Y. Al Sabbah, published by Sudoo.sh, LGPL-3 licence. Odoo is a trademark of Odoo S.A.; this app is not affiliated with Odoo S.A.</p>
 </section>
-
-<section class="container py-4">
-    <div class="row">
-        <div class="col-lg-8 offset-lg-2">
-            <h2>What it does</h2>
-            <ul>
-                <li>Turns return values and exceptions into one format, with real HTTP status codes.</li>
-                <li>Keeps model names, record ids and tracebacks out of the answers. Odoo still logs them.</li>
-                <li>Rolls back the database when a request fails, and keeps Odoo's retry of concurrent updates.</li>
-                <li>Protects routes with the API keys of Odoo, and can limit a key to some of your routes.</li>
-                <li>Pages through records with a page size limit, and lists only what the user may see.</li>
-                <li>Writes dates, binary fields and relations in one documented way.</li>
-                <li>Translates its messages. Arabic is included.</li>
-            </ul>
-            <h2>What it does not do</h2>
-            <ul>
-                <li>It has no menus or pages of its own. It is a library for other modules.</li>
-                <li>It changes only the routes that use it. The web client, website, portal and other modules work as before.</li>
-                <li>It sets no rate limit. Use the one of your proxy.</li>
-            </ul>
-            <p>
-                The documentation, the source code and the issue tracker are on
-                <a href="https://github.com/Yosef-AlSabbah/odoo-api-response">GitHub</a>.
-                Free software under the LGPL-3 licence.
-            </p>
-            <p class="text-muted">This is an independent project. It is not affiliated with or endorsed by Odoo S.A.</p>
-        </div>
-    </div>
 </section>

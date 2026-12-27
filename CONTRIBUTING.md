@@ -61,7 +61,8 @@ The tests of a behaviour go in its `tests` folder, and the routes they call in `
 | `__init__.py` | the public API: the only names other modules import |
 | `http` | what happens to a request: declare the route, authenticate, call it, answer, describe errors, page through records |
 | `tools` | helpers that know nothing about routes: convert values to JSON, read settings, translate |
-| `models`, `views` | extensions of Odoo models and screens |
+| `models`, `wizard`, `views` | extensions of Odoo models and screens |
+| `doc` | the guide for people who call an API |
 
 `tools` never imports from `http`.
 
@@ -110,7 +111,7 @@ Odoo 20 changed what the module builds on, so `20.0` also differs in the code:
 | System parameters | `get_str()` | `get_param()` |
 | Binary fields | `BinaryValue`, and a dictionary from `read()` | base64 text |
 | `auth="bearer"` | needs `bearer_scope`, and API keys can be read-only | |
-| Scope of an API key | chosen on the screen of Odoo | `models/res_users_apikeys.py` and its view add the choice |
+| Scope of an API key | chosen on the screen of Odoo | `wizard/res_users_apikeys_description.py` and its view add the choice |
 | Access rights, in the tests | `ir.access.csv` | `ir.model.access.csv` and record rules |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
