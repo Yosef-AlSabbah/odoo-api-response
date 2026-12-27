@@ -5,10 +5,9 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.tools import SQL
 
-from ..tools.settings import IDEMPOTENCY_MAX_AGE, get_positive_int
+from ..tools.settings import DEFAULT_IDEMPOTENCY_HOURS, IDEMPOTENCY_HOURS, get_positive_int
 
-DEFAULT_MAX_AGE = 24 * 60 * 60
-LONGEST_AGE = 10 * 365 * DEFAULT_MAX_AGE
+MOST_HOURS = 10 * 365 * 24
 
 
 class ApiResponseIdempotency(models.Model):
@@ -88,8 +87,8 @@ class ApiResponseIdempotency(models.Model):
 
         :rtype: datetime.datetime
         """
-        max_age = get_positive_int(IDEMPOTENCY_MAX_AGE, DEFAULT_MAX_AGE, self.env)
-        return fields.Datetime.now() - timedelta(seconds=min(max_age, LONGEST_AGE))
+        hours = get_positive_int(IDEMPOTENCY_HOURS, DEFAULT_IDEMPOTENCY_HOURS, self.env)
+        return fields.Datetime.now() - timedelta(hours=min(hours, MOST_HOURS))
 
     @api.autovacuum
     def _gc_expired(self):
