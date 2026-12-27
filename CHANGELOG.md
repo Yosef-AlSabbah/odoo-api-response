@@ -4,9 +4,9 @@ The changes users will notice, newest first. The format follows [Keep a Changelo
 Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest follows
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 20.0.1.3.0 - 2026-12-27
 
-The next release works for any kind of caller, not only for users. Routes for users need no change.
+Any record can now call your API, not only a user. Routes for users need no change.
 
 ### Added
 
