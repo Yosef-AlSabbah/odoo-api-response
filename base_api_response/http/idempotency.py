@@ -72,7 +72,7 @@ def find_or_register(routing, body):
         raise ApiError(IN_PROGRESS, status_code=409, headers=[("Retry-After", "1")], code="idempotency_in_progress")
     known = requests._find(digest)
     if not known:
-        return requests._register(digest, fingerprint)
+        return requests._remember(digest, fingerprint)
     if known.fingerprint != fingerprint:
         raise ApiError(KEY_REUSED, status_code=422, code="idempotency_key_reused")
     if not known.response:
