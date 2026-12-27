@@ -1,6 +1,7 @@
 """Create a key on the screen, and show it once."""
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 
 from odoo.addons.base.models.res_users import check_identity
 
@@ -62,11 +63,13 @@ class ApiResponseKeyCreate(models.TransientModel):
         }
 
 
-class ApiResponseKeyShow(models.AbstractModel):
+class ApiResponseKeyShow(models.Model):
     """Show a new key. It has no table, so the key cannot be stored."""
 
     _name = "api.response.key.show"
     _description = "Show an API Key of a Record"
+    _auto = False
+    _table_sql = SQL("(0)")
 
     # The form needs it to read the default values.
     id = fields.Id()

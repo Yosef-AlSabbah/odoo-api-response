@@ -198,6 +198,14 @@ class TestKeyManagement(KeyCase):
         self.assertTrue(self.Key.with_user(self.user).sudo()._generate(self.contact, "x"))
         self.assertTrue(self.Key.with_user(self.env.ref("base.user_admin"))._generate(self.contact, "x"))
 
+    def test_window_that_shows_the_key(self):
+        """The browser asks for the values of a new record. Nothing is stored."""
+        values = {"key": "the key", "signing_secret": "the secret"}
+        context = {f"default_{name}": value for name, value in values.items()}
+        window = self.env["api.response.key.show"].with_user(self.env.ref("base.user_admin")).with_context(**context)
+        shown = window.onchange({}, [], {name: {} for name in values})["value"]
+        self.assertEqual({name: shown[name] for name in values}, values)
+
     def test_kinds_to_choose_from(self):
         kinds = dict(self.env["api.response.key.create"]._selection_caller())
         self.assertLessEqual({DEVICE, "my.device", "res.partner", "res.users"}, kinds.keys())
