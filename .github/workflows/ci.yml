@@ -38,9 +38,12 @@ jobs:
           - name: Tests
             install: test_base_api_response
             tags: /test_base_api_response
+          - name: Tests of the keys for any record
+            install: test_base_api_response_key
+            tags: /test_base_api_response_key
           - name: Tests with Website and session timeouts
-            install: website,auth_timeout,test_base_api_response
-            tags: /test_base_api_response,/http_routing
+            install: website,auth_timeout,test_base_api_response_key
+            tags: /test_base_api_response,/test_base_api_response_key,/http_routing
           - name: Odoo's own HTTP tests with the module installed
             install: test_http,base_api_response
             tags: /test_http

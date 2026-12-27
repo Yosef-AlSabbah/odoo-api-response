@@ -33,6 +33,8 @@ class ResConfigSettings(models.TransientModel):
         "Keep idempotency keys", config_parameter=settings.IDEMPOTENCY_HOURS
     )
 
+    api_response_callers = fields.Char("Accepted callers", config_parameter=settings.CALLERS)
+
     @api.constrains(*NUMBERS)
     def _check_api_response_numbers(self):
         """Refuse numbers that the routes would ignore.
@@ -44,6 +46,17 @@ class ResConfigSettings(models.TransientModel):
                 if record[name] <= 0:
                     label = record.fields_get([name], ["string"])[name]["string"]
                     raise ValidationError(self.env._("%s: enter a whole number greater than zero.", label))
+
+    @api.constrains("api_response_callers")
+    def _check_api_response_callers(self):
+        """Refuse a name that would lock everyone out.
+
+        :raise odoo.exceptions.ValidationError: if a model does not exist.
+        """
+        for record in self:
+            for name in settings.split_names(record.api_response_callers):
+                if name not in self.env:
+                    raise ValidationError(self.env._("There is no model with the name %s.", name))
 
     @api.model
     def get_values(self):

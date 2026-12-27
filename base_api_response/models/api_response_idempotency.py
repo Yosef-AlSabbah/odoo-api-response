@@ -15,14 +15,14 @@ class ApiResponseIdempotency(models.Model):
 
     A row is written in the transaction of the request itself. It therefore
     exists exactly when the changes of that request do. Only the code of this
-    module reads it, because it holds answers that were meant for one user.
+    module reads it, because it holds answers that were meant for one caller.
     """
 
     _name = "api.response.idempotency"
     _description = "API Request with an Idempotency Key"
     _log_access = False
 
-    # Hash of the user and the key.
+    # Hash of the caller and the key.
     digest = fields.Char(required=True)
     # Hash of the request, to notice a key that is used for another one.
     fingerprint = fields.Char(required=True)
@@ -36,7 +36,7 @@ class ApiResponseIdempotency(models.Model):
     def _try_lock(self, digest):
         """Reserve a key until the end of the transaction, without waiting.
 
-        :param str digest: the hash of the user and the key.
+        :param str digest: the hash of the caller and the key.
         :return: ``False`` if another request that is still running has it.
         :rtype: bool
         """
@@ -48,7 +48,7 @@ class ApiResponseIdempotency(models.Model):
     def _find(self, digest):
         """Return the request that used a key, unless that was too long ago.
 
-        :param str digest: the hash of the user and the key.
+        :param str digest: the hash of the caller and the key.
         :return: one record or none.
         :rtype: ApiResponseIdempotency
         """
@@ -62,7 +62,7 @@ class ApiResponseIdempotency(models.Model):
     def _remember(self, digest, fingerprint):
         """Write down that a request with this key is carried out now.
 
-        :param str digest: the hash of the user and the key.
+        :param str digest: the hash of the caller and the key.
         :param str fingerprint: the hash of the request.
         :rtype: ApiResponseIdempotency
         :raise psycopg2.errors.SerializationFailure: if another request finished
