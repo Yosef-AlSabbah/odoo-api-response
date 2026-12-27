@@ -18,8 +18,44 @@ msgstr ""
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/models/res_config_settings.py:0
+msgid "%s: enter a whole number greater than zero."
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "<span class=\"ms-1\">hours</span>"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "<span class=\"ms-1\">seconds</span>"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"A program that asks for more gets this many. Large pages make the system "
+"slower."
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "A record with the same values already exists."
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"A request that is repeated within this time gets the first answer and is not"
+" carried out twice."
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "A request with the same idempotency key is still running"
 msgstr ""
 
 #. module: base_api_response
@@ -35,14 +71,31 @@ msgid "A signature is required"
 msgstr ""
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "API"
+msgstr ""
+
+#. module: base_api_response
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_description
 msgid "API Key Description"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model,name:base_api_response.model_api_response_idempotency
+msgid "API Request with an Idempotency Key"
 msgstr ""
 
 #. module: base_api_response
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Access denied"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Add a fixed name to every error, such as not_found, that programs can rely "
+"on."
 msgstr ""
 
 #. module: base_api_response
@@ -59,6 +112,17 @@ msgstr ""
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "An idempotency key is required"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Answers"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Authentication required"
 msgstr ""
@@ -70,7 +134,24 @@ msgid "Bad request"
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model,name:base_api_response.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__date
+msgid "Date"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__digest
+msgid "Digest"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__display_name
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_show__display_name
@@ -84,12 +165,31 @@ msgid "Enter a whole number greater than zero."
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_error_codes
+msgid "Error codes"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__fingerprint
+msgid "Fingerprint"
+msgstr ""
+
+#. module: base_api_response
 #: model:ir.model,name:base_api_response.model_ir_http
 msgid "HTTP Routing"
 msgstr ""
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"How far the time of a signed request may be from the clock of this system. "
+"Only for routes that ask for a signature."
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__id
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__id
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_show__id
@@ -111,6 +211,26 @@ msgstr ""
 #. module: base_api_response
 #: model_terms:ir.ui.view,arch_db:base_api_response.res_users_apikeys_show_view_form
 msgid "It is not shown again, and it stops working when you delete the key."
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_page_size
+msgid "Items per page"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_idempotency_hours
+msgid "Keep idempotency keys"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_signature_max_age
+msgid "Maximum age of a signature"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_max_page_size
+msgid "Maximum items per page"
 msgstr ""
 
 #. module: base_api_response
@@ -138,6 +258,28 @@ msgid "Record does not exist or has been deleted."
 msgstr ""
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Refuse requests that change data without an Idempotency-Key. Programs that "
+"do not send one stop working. Without this option, the key is optional."
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Repeated requests"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_idempotency_required
+msgid "Require idempotency keys"
+msgstr ""
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__response
+msgid "Response"
+msgstr ""
+
+#. module: base_api_response
 #. odoo-python
 #: code:addons/base_api_response/http/authentication.py:0
 msgid "Send a read-only API key in the Authorization header"
@@ -152,6 +294,11 @@ msgstr ""
 #. module: base_api_response
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_show
 msgid "Show API Key"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Signed requests"
 msgstr ""
 
 #. module: base_api_response
@@ -185,6 +332,18 @@ msgstr ""
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key is not valid"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key was already used for another request"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The record is linked to other records."
 msgstr ""
@@ -205,6 +364,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The request conflicts with the current state"
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The request was already carried out, but its answer cannot be repeated"
 msgstr ""
 
 #. module: base_api_response
@@ -241,6 +406,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Unsupported media type"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Used when a program asks for a list without saying how many items it wants."
 msgstr ""
 
 #. module: base_api_response

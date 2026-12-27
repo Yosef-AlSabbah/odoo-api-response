@@ -1,6 +1,5 @@
 import json
 
-from odoo.http.requestlib import Request
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -81,10 +80,6 @@ class TestRequests(ApiCase):
         response = self.call("POST", "/test_api/echo/5", data={"a": "1", "csrf_token": token})
         self.assertSuccess(response, {"number": 5, "a": "1"})
 
-    def csrf_token(self):
-        """Return a CSRF token for the current session."""
-        return Request.csrf_token(_FakeRequest(self))
-
     @mute_logger("odoo.http")
     def test_options_does_not_run_the_controller(self):
         response = self.call("OPTIONS", "/test_api/no_csrf")
@@ -150,11 +145,3 @@ class TestRequests(ApiCase):
         response = self.call("GET", "/test_api/data")
         self.assertEqual(json.loads(response.content), response.json())
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
-
-
-class _FakeRequest:
-    """The two attributes ``Request.csrf_token`` needs."""
-
-    def __init__(self, case):
-        self.session = case.session
-        self.env = case.env

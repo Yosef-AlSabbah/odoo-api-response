@@ -12,7 +12,14 @@ from odoo.http import request
 from odoo.tools.translate import LazyTranslate
 
 from ..tools.serialization import serialize
-from ..tools.settings import MAX_PAGE_SIZE, PAGE_SIZE, get_positive_int, positive_int
+from ..tools.settings import (
+    DEFAULT_MAX_PAGE_SIZE,
+    DEFAULT_PAGE_SIZE,
+    MAX_PAGE_SIZE,
+    PAGE_SIZE,
+    get_positive_int,
+    positive_int,
+)
 from ..tools.translation import translate
 from .exceptions import VALIDATION_FAILED, ApiError
 from .responses import StandardResponse
@@ -21,9 +28,6 @@ _lt = LazyTranslate(__name__)
 
 PAGE_PARAM = "page"
 PAGE_SIZE_PARAM = "page_size"
-
-DEFAULT_PAGE_SIZE = 10
-DEFAULT_MAX_PAGE_SIZE = 100
 
 INVALID_PAGE = _lt("Invalid page")
 INVALID_PAGE_SIZE = _lt("Enter a whole number greater than zero.")
