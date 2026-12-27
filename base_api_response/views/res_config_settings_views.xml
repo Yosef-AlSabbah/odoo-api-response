@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.api.response</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="API" string="API" name="base_api_response">
+                    <block title="Answers" name="api_response_answers">
+                        <setting
+                            id="api_response_page_size"
+                            help="Used when a program asks for a list without saying how many items it wants."
+                        >
+                            <field name="api_response_page_size" />
+                        </setting>
+                        <setting
+                            id="api_response_max_page_size"
+                            help="A program that asks for more gets this many. Large pages make the system slower."
+                        >
+                            <field name="api_response_max_page_size" />
+                        </setting>
+                        <setting
+                            id="api_response_error_codes"
+                            help="Add a fixed name to every error, such as not_found, that programs can rely on."
+                        >
+                            <field name="api_response_error_codes" />
+                        </setting>
+                    </block>
+                    <block title="Repeated requests" name="api_response_idempotency">
+                        <setting
+                            id="api_response_idempotency_required"
+                            help="Refuse requests that change data without an Idempotency-Key. Programs that do not send one stop working. Without this option, the key is optional."
+                        >
+                            <field name="api_response_idempotency_required" />
+                        </setting>
+                        <setting
+                            id="api_response_idempotency_hours"
+                            help="A request that is repeated within this time gets the first answer and is not carried out twice."
+                        >
+                            <field name="api_response_idempotency_hours" class="oe_inline" />
+                            <span class="ms-1">hours</span>
+                        </setting>
+                    </block>
+                    <block title="Signed requests" name="api_response_signature">
+                        <setting
+                            id="api_response_signature_max_age"
+                            help="How far the time of a signed request may be from the clock of this system. Only for routes that ask for a signature."
+                        >
+                            <field name="api_response_signature_max_age" class="oe_inline" />
+                            <span class="ms-1">seconds</span>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -235,6 +235,44 @@ class TestApi(http.Controller):
         request.env["test.api.response.item"].create({"name": name})
         return len(CALLS)
 
+    # Idempotency keys
+
+    @api_route("/test_api/once/<string:kind>", auth="user", methods=["GET", "POST", "PUT"])
+    def once(self, kind, **params):
+        """Answer in different ways, with the number of calls."""
+        CALLS.append(kind)
+        if kind == "headers":
+            response = StandardResponse.success(len(CALLS), "Made", status_code=201, headers=[("Location", "/x")])
+            response.set_cookie("test_cookie", "secret")
+            return response
+        if kind == "stream":
+            return request.make_response(iter([b"a", b"b"]))
+        if kind == "binary":
+            return request.make_response(b"\x00\xff", headers=[("Content-Type", "application/x-test")])
+        if kind == "upload":
+            return [len(CALLS), params["file"].read().decode()]
+        return len(CALLS)
+
+    @api_route("/test_api/once/required", auth="user", methods=["GET", "POST"], idempotency="required")
+    def once_required(self):
+        CALLS.append("required")
+        return len(CALLS)
+
+    @api_route("/test_api/once/off", auth="user", methods=["POST"], idempotency="off", cors="*")
+    def once_off(self):
+        CALLS.append("off")
+        return len(CALLS)
+
+    @api_route("/test_api/once/public", auth="public", methods=["POST"], csrf=False)
+    def once_public(self):
+        CALLS.append("public")
+        return len(CALLS)
+
+    @api_route("/test_api/once/public/optional", auth="public", methods=["POST"], idempotency="optional", csrf=False)
+    def once_public_optional(self):
+        CALLS.append("public")
+        return len(CALLS)
+
     # Inheritance, see override.py
 
     @api_route("/test_api/inherited", auth="public", methods=["GET"])
