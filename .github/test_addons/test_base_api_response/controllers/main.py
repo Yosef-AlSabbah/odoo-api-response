@@ -128,6 +128,18 @@ class TestApi(http.Controller):
     def bearer(self):
         return request.env.user.login
 
+    @api_route("/test_api/key", auth="api_key", methods=["GET", "POST"], cors="*")
+    def key(self):
+        return request.env.user.login
+
+    @api_route("/test_api/key/scoped", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_scoped(self):
+        return request.env.user.login
+
+    @http.route("/test_api/key/plain", type="http", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_plain(self):
+        return "never"
+
     @api_route("/test_api/cors", auth="user", methods=["GET"], cors="*")
     def cors(self):
         return "ok"

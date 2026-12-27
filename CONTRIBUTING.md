@@ -54,6 +54,17 @@ Run this from the folder of Odoo, with a new database name:
 The tests are a module of their own, `.github/test_addons/test_base_api_response`, because they need routes and a model.
 The tests of a behaviour go in its `tests` folder, and the routes they call in `controllers/main.py`. A bug fix needs a test that fails without it.
 
+## Where things are
+
+| Folder of `base_api_response` | Content |
+| --- | --- |
+| `__init__.py` | the public API: the only names other modules import |
+| `http` | what happens to a request: declare the route, authenticate, call it, answer, describe errors, page through records |
+| `tools` | helpers that know nothing about routes: convert values to JSON, read settings, translate |
+| `models`, `views` | extensions of Odoo models and screens |
+
+`tools` never imports from `http`.
+
 ## Rules of the code
 
 - Routes that did not opt in must behave exactly as without the module. `test_isolation.py` checks it.
@@ -99,6 +110,7 @@ Odoo 20 changed what the module builds on, so `20.0` also differs in the code:
 | System parameters | `get_str()` | `get_param()` |
 | Binary fields | `BinaryValue`, and a dictionary from `read()` | base64 text |
 | `auth="bearer"` | needs `bearer_scope`, and API keys can be read-only | |
+| Scope of an API key | chosen on the screen of Odoo | `models/res_users_apikeys.py` and its view add the choice |
 | Access rights, in the tests | `ir.access.csv` | `ir.model.access.csv` and record rules |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a

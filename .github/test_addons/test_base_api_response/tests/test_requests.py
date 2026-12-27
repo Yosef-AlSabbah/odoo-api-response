@@ -106,7 +106,7 @@ class TestRequests(ApiCase):
         self.assertEqual(response.headers["Access-Control-Allow-Origin"], "*")
         self.assertNotIn("Access-Control-Allow-Origin", self.call("GET", "/test_api/data").headers)
 
-    @mute_logger("odoo.http", "odoo.addons.base_api_response.dispatcher")
+    @mute_logger("odoo.http", "odoo.addons.base_api_response.http.dispatcher")
     def test_request_id(self):
         for url in (
             "/test_api/data",

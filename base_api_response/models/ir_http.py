@@ -1,11 +1,12 @@
-"""Mark requests to routes that opted in while Odoo matches the URL."""
+"""Recognise and authenticate the requests to routes that opted in."""
 
 from werkzeug.exceptions import MethodNotAllowed
 
 from odoo import models
 from odoo.http import request
 
-from ..dispatcher import ROUTE_TYPE, StandardizedDispatcher
+from ..http.authentication import authenticate_api_key
+from ..http.dispatcher import ROUTE_TYPE, StandardizedDispatcher
 
 
 class IrHttp(models.AbstractModel):
@@ -36,6 +37,15 @@ class IrHttp(models.AbstractModel):
         if rule.endpoint.routing["type"] == ROUTE_TYPE:
             request.standardized_routing = rule.endpoint.routing
         return rule, args
+
+    @classmethod
+    def _auth_method_api_key(cls):
+        """Authenticate routes with ``auth="api_key"``.
+
+        :raise werkzeug.exceptions.Unauthorized: if the key is missing or not valid.
+        """
+        authenticate_api_key()
+        cls._auth_method_user()
 
     @classmethod
     def _standardized_routing_of_path(cls, path_info, methods):
