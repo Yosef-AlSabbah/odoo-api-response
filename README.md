@@ -1,5 +1,7 @@
 # Odoo Standardized Responses
 
+![Standardized API Responses: one JSON format for your Odoo routes](base_api_response/static/description/banner.png)
+
 [![CI](https://github.com/Yosef-AlSabbah/odoo-api-response/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/Yosef-AlSabbah/odoo-api-response/actions/workflows/ci.yml?query=branch%3A20.0)
 [![Licence: LGPL-3](https://img.shields.io/badge/licence-LGPL--3-blue.svg)](LICENSE)
 
@@ -357,6 +359,8 @@ class CallerApi(http.Controller):
 > ```
 
 ### Keys for any record
+
+![API keys for contacts, vehicles, devices and other records](base_api_response_key/static/description/banner.png)
 
 The optional module `base_api_response_key` is in the same repository. Add it to `depends` to use `auth="caller_key"`.
 

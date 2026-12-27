@@ -13,4 +13,5 @@
         "security/ir.access.csv",
         "views/api_response_key_views.xml",
     ],
+    "images": ["static/description/banner.png"],
 }

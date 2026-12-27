@@ -136,7 +136,7 @@ client is a major version.
 For maintainers. Do this on `19.0` first, then on `20.0` and `18.0` with the version of that branch.
 
 1. Run `pre-commit autoupdate`, merge the open Dependabot updates, and check that CI passes on the branch.
-2. In a pull request, set the version in `base_api_response/__manifest__.py`. In `CHANGELOG.md`, replace
+2. In a pull request, set the version in the `__manifest__.py` of each module that changed. In `CHANGELOG.md`, replace
    "Unreleased" with the version and the date, and remove the sentence about the coming release.
 3. After the merge, tag the commit and push the tag:
 
@@ -147,8 +147,9 @@ For maintainers. Do this on `19.0` first, then on `20.0` and `18.0` with the ver
    ```
 
 4. On GitHub, create a release from the tag and paste the section of the changelog.
-5. On the Odoo Apps store, submit the repository with its branch. Publish only `base_api_response`: the test and
-   example modules are for developers. Check the store page, which comes from `static/description/index.html`.
+5. On the Odoo Apps store, submit the repository with its branch. Publish only `base_api_response` and
+   `base_api_response_key`: the test modules are for developers. Check the store pages, which come from
+   `static/description/index.html` of each module.
 
 ## Licence of contributions
 
