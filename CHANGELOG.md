@@ -4,6 +4,21 @@ The changes users will notice, newest first. The format follows [Keep a Changelo
 Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest follows
 [Semantic Versioning](https://semver.org).
 
+## 19.0.1.2.0 - 2026-12-27
+
+### Added
+
+- Idempotency keys. A client that sends an `Idempotency-Key` header can repeat a request that changes data: it is carried
+  out once, and the repetition gets the first answer.
+- `idempotency="required"` to refuse requests without a key on a route, and `idempotency="off"` to ignore the header.
+- The system parameters `base_api_response.idempotency_required` and `base_api_response.idempotency_max_age`.
+
+### Changed
+
+- Update the module after you get the new code (`-u base_api_response`), because it has a new table.
+- Routes with a user now act on an `Idempotency-Key` that clients already send. Use `idempotency="off"` where you handle
+  this header yourself.
+
 ## 19.0.1.1.0 - 2026-12-27
 
 ### Added
