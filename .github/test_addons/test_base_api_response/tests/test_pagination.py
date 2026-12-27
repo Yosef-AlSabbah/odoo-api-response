@@ -96,7 +96,7 @@ class TestPagination(ApiCase):
     def test_invalid_settings_are_ignored(self):
         parameters = self.env["ir.config_parameter"].sudo()
         parameters.set_param("base_api_response.default_page_size", "many")
-        with self.assertLogs("odoo.addons.base_api_response.settings", "WARNING"):
+        with self.assertLogs("odoo.addons.base_api_response.tools.settings", "WARNING"):
             pagination = self.pagination(self.call("GET", "/test_api/items"))
         self.assertEqual(pagination["page_size"], 10)
 

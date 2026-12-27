@@ -4,11 +4,21 @@ The changes users will notice, newest first. The format follows [Keep a Changelo
 Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest follows
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 19.0.1.1.0 - 2026-12-27
+
+### Added
+
+- `auth="api_key"` for routes that need an Odoo API key, in `Authorization: Bearer` or `X-API-Key`. A browser session is
+  not accepted.
+- `bearer_scope` to limit a route to keys made for it, and the choice of a scope when a user creates a key.
+- `signed=True` to accept only signed requests, `sign_request` to make them, and `signed=function` for webhooks.
+- A guide for the people who call your API.
 
 ### Changed
 
 - The repository holds one module, `base_api_response`. The example moved to the README, and the tests to `.github`.
+- The internal files are grouped in `http` and `tools`. Imports from `odoo.addons.base_api_response` stay the same.
+- The app is published by Sudoo.sh, with support at support@sudoo.sh.
 
 ## 19.0.1.0.0 - 2026-12-25
 

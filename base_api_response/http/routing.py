@@ -2,6 +2,7 @@
 
 from odoo.http import route
 
+from .authentication import API_KEY_AUTH, GLOBAL_SCOPE
 from .dispatcher import ROUTE_TYPE
 
 
@@ -21,8 +22,19 @@ def api_route(url=None, **routing):
       body, and the body wins over the query string.
     * A missing required argument is answered with status 400.
     * A response with an error status rolls back the changes in the database.
-    * No CSRF token is needed for a JSON body or with ``auth="bearer"``, which
-      other websites cannot send. Forms need one unless ``csrf=False``.
+    * No CSRF token is needed for a JSON body or with ``auth="bearer"`` or
+      ``auth="api_key"``, which other websites cannot send. Forms need one unless ``csrf=False``.
+
+    ``auth="api_key"`` is an addition to the values of Odoo. The client sends an
+    API key of Odoo in ``Authorization: Bearer`` or ``X-API-Key``, and the
+    request runs as the owner of the key. A browser session is not accepted.
+    With ``bearer_scope="orders"`` the route takes keys made for the scope
+    ``orders``; without it, keys with full access.
+
+    ``signed=True`` also asks for the signature that
+    :func:`~..tools.signing.sign_request` makes. For senders that sign in their
+    own way, such as webhooks, give a function that receives the request and
+    returns whether the signature is right. It works with any ``auth``.
 
     A module that extends the controller overrides the method in the usual way.
     ``super()`` returns the plain data, not a response.
@@ -30,9 +42,10 @@ def api_route(url=None, **routing):
     :param url: one or several paths. Leave it out when overriding a method.
     :type url: str or list[str] or None
     :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
-        ``methods``, ``cors``, ``csrf`` and ``readonly``.
+        ``methods``, ``cors``, ``csrf``, ``readonly``,
+        ``bearer_scope`` and ``signed``.
     :return: the decorator.
-    :raise TypeError: if ``type`` is given.
+    :raise TypeError: if ``type`` is given, or a scope that Odoo would ignore.
 
     Example::
 
@@ -43,4 +56,9 @@ def api_route(url=None, **routing):
     """
     if "type" in routing:
         raise TypeError("api_route() sets the route type itself.")
+    if routing.get("auth") == API_KEY_AUTH:
+        routing.setdefault("save_session", False)
+    elif routing.get("auth") == "bearer" and routing.get("bearer_scope", GLOBAL_SCOPE) != GLOBAL_SCOPE:
+        # Before version 20, Odoo ignores the scope there and accepts only keys with full access.
+        raise TypeError('Use auth="api_key" with bearer_scope: auth="bearer" ignores it.')
     return route(url, type=ROUTE_TYPE, **routing)

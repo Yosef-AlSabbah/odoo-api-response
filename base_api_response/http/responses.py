@@ -3,9 +3,9 @@
 from odoo.http import Response
 from odoo.tools.translate import LazyTranslate
 
-from .serialization import dumps
-from .settings import error_codes_enabled
-from .translation import translate
+from ..tools.serialization import dumps
+from ..tools.settings import error_codes_enabled
+from ..tools.translation import translate
 
 _lt = LazyTranslate(__name__)
 
@@ -132,7 +132,7 @@ class StandardResponse:
 
         :param list data: the items of this page only.
         :param page: the page, from :func:`~.pagination.resolve_page`.
-        :type page: odoo.addons.base_api_response.pagination.Page
+        :type page: odoo.addons.base_api_response.http.pagination.Page
         :param message: see :meth:`success`.
         :param meta: extra information, placed next to ``pagination``.
         :type meta: dict or None

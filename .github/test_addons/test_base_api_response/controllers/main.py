@@ -1,5 +1,7 @@
 """Routes for the tests: one per behaviour."""
 
+import hmac
+
 from werkzeug.exceptions import Conflict, InternalServerError, NotFound, TooManyRequests
 
 from odoo import exceptions, http
@@ -61,6 +63,16 @@ def make_error(name):
         "http_500": lambda: InternalServerError(SECRET),
         "unexpected": lambda: ZeroDivisionError(SECRET),
     }[name]()
+
+
+def webhook_is_signed(request):
+    """Check the signature of a sender that has its own way.
+
+    :param odoo.http.Request request: the current request.
+    :rtype: bool
+    """
+    expected = hmac.new(b"webhook-secret", request.httprequest.get_data(), "sha256").hexdigest()
+    return hmac.compare_digest(expected, request.httprequest.headers.get("X-Hub-Signature", ""))
 
 
 class TestApi(http.Controller):
@@ -127,6 +139,30 @@ class TestApi(http.Controller):
     @api_route("/test_api/bearer", auth="bearer", methods=["GET", "POST"])
     def bearer(self):
         return request.env.user.login
+
+    @api_route("/test_api/key", auth="api_key", methods=["GET", "POST"], cors="*")
+    def key(self):
+        return request.env.user.login
+
+    @api_route("/test_api/key/scoped", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_scoped(self):
+        return request.env.user.login
+
+    @api_route("/test_api/signed", auth="api_key", methods=["GET", "POST"], signed=True)
+    def signed(self, **params):
+        return params
+
+    @api_route("/test_api/signed/public", auth="public", methods=["GET"], signed=True)
+    def signed_public(self):
+        return "never"
+
+    @api_route("/test_api/signed/webhook", auth="public", methods=["POST"], signed=webhook_is_signed)
+    def signed_webhook(self, **params):
+        return params
+
+    @http.route("/test_api/key/plain", type="http", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_plain(self):
+        return "never"
 
     @api_route("/test_api/cors", auth="user", methods=["GET"], cors="*")
     def cors(self):
