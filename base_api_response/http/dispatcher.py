@@ -23,6 +23,7 @@ from odoo.tools.translate import LazyTranslate
 from ..tools.translation import translate
 from .authentication import API_KEY_AUTH, API_KEY_HEADER
 from .exceptions import VALIDATION_FAILED, ApiError, describe_exception
+from .idempotency import IDEMPOTENCY_KEY_HEADER, OFF, dump_response, find_or_register, load_response
 from .pagination import PAGE_PARAM, PAGE_SIZE_PARAM
 from .responses import StandardResponse
 from .signature import check_signature
@@ -78,8 +79,13 @@ class StandardizedDispatcher(Dispatcher):
             return super().pre_dispatch(rule, args)
         finally:
             allowed = headers.get("Access-Control-Allow-Headers")
-            if allowed and rule.endpoint.routing["auth"] == API_KEY_AUTH:
-                headers.set("Access-Control-Allow-Headers", f"{allowed}, {API_KEY_HEADER}")
+            if allowed:
+                routing = rule.endpoint.routing
+                if routing["auth"] == API_KEY_AUTH:
+                    allowed += f", {API_KEY_HEADER}"
+                if routing.get("idempotency") != OFF:
+                    allowed += f", {IDEMPOTENCY_KEY_HEADER}"
+                headers.set("Access-Control-Allow-Headers", allowed)
 
     def dispatch(self, endpoint, args):
         """Collect the arguments, call the controller and format its result.
@@ -90,7 +96,8 @@ class StandardizedDispatcher(Dispatcher):
         :param endpoint: the controller method.
         :param dict args: the arguments found in the path.
         :rtype: odoo.http.Response
-        :raise ApiError: if the signature, the body, the CSRF token or an argument is not valid.
+        :raise ApiError: if the signature, the body, the CSRF token, an argument
+            or the idempotency key is not valid.
         :raise werkzeug.exceptions.HTTPException: if the response has an error
             status, to discard the changes in the database.
         """
@@ -106,6 +113,11 @@ class StandardizedDispatcher(Dispatcher):
         self._check_csrf(endpoint, params)
         self._check_arguments(endpoint, params)
         self.request.params = params
+        known = None
+        if self.request.httprequest.method not in SAFE_METHODS:
+            known = find_or_register(endpoint.routing, body)
+            if known and known.response:
+                return load_response(known.response)
 
         if self.request.db:
             result = self.request.registry["ir.http"]._dispatch(endpoint)
@@ -116,6 +128,9 @@ class StandardizedDispatcher(Dispatcher):
         if response.status_code >= 400:
             # Returning would commit. Aborting with a response rolls back and still sends it.
             werkzeug.exceptions.abort(response)
+        if known:
+            # In the same transaction as the changes: both are kept, or neither.
+            known.response = dump_response(response)
         return response
 
     def handle_error(self, exc):

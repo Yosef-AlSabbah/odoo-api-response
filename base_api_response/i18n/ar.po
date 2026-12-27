@@ -25,6 +25,12 @@ msgstr "يوجد سجل آخر بالقيم نفسها."
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "A request with the same idempotency key is still running"
+msgstr "طلب آخر بنفس مفتاح منع التكرار ما زال قيد التنفيذ"
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "A required value is missing."
 msgstr "إحدى القيم المطلوبة ناقصة."
@@ -39,6 +45,11 @@ msgstr "التوقيع مطلوب"
 #: model:ir.model,name:base_api_response.model_res_users_apikeys_description
 msgid "API Key Description"
 msgstr "وصف مفتاح الواجهة البرمجية"
+
+#. module: base_api_response
+#: model:ir.model,name:base_api_response.model_api_response_idempotency
+msgid "API Request with an Idempotency Key"
+msgstr "طلب واجهة برمجية بمفتاح منع التكرار"
 
 #. module: base_api_response
 #. odoo-python
@@ -60,6 +71,12 @@ msgstr "حدث خطأ"
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "An idempotency key is required"
+msgstr "مفتاح منع التكرار مطلوب"
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Authentication required"
 msgstr "يلزم تسجيل الدخول"
@@ -71,6 +88,17 @@ msgid "Bad request"
 msgstr "طلب غير صالح"
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__digest
+msgid "Digest"
+msgstr "بصمة المفتاح"
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__display_name
@@ -85,11 +113,17 @@ msgid "Enter a whole number greater than zero."
 msgstr "أدخل عددًا صحيحًا أكبر من الصفر."
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__fingerprint
+msgid "Fingerprint"
+msgstr "بصمة الطلب"
+
+#. module: base_api_response
 #: model:ir.model,name:base_api_response.model_ir_http
 msgid "HTTP Routing"
 msgstr "مسار HTTP"
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__id
 #: model:ir.model.fields,field_description:base_api_response.field_ir_http__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:base_api_response.field_res_users_apikeys_description__id
@@ -137,6 +171,11 @@ msgstr "تمت العملية بنجاح"
 #: code:addons/base_api_response/tools/serialization.py:0
 msgid "Record does not exist or has been deleted."
 msgstr "السجل غير موجود أو تم حذفه."
+
+#. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_api_response_idempotency__response
+msgid "Response"
+msgstr "الإجابة"
 
 #. module: base_api_response
 #. odoo-python
@@ -189,6 +228,18 @@ msgstr "رمز CSRF مفقود أو غير صالح"
 
 #. module: base_api_response
 #. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key is not valid"
+msgstr "مفتاح منع التكرار غير صالح"
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The idempotency key was already used for another request"
+msgstr "مفتاح منع التكرار مستخدم مسبقًا لطلب آخر"
+
+#. module: base_api_response
+#. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The record is linked to other records."
 msgstr "السجل مرتبط بسجلات أخرى."
@@ -210,6 +261,12 @@ msgstr "محتوى الطلب كبير جدًا"
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The request conflicts with the current state"
 msgstr "يتعارض الطلب مع الحالة الحالية"
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/http/idempotency.py:0
+msgid "The request was already carried out, but its answer cannot be repeated"
+msgstr "تم تنفيذ الطلب مسبقًا، لكن لا يمكن إعادة إرسال إجابته"
 
 #. module: base_api_response
 #. odoo-python

@@ -1,5 +1,6 @@
 """Shared helpers of the HTTP tests."""
 
+from odoo.http.requestlib import Request
 from odoo.tests import HttpCase, new_test_user
 
 from ..controllers.main import CALLS
@@ -34,6 +35,10 @@ class ApiCase(HttpCase):
         options.setdefault("timeout", 30)
         return self.opener.request(method, self.base_url() + url, **options)
 
+    def csrf_token(self):
+        """Return a CSRF token for the current session."""
+        return Request.csrf_token(_FakeRequest(self))
+
     def assertSuccess(self, response, data, message="Operation successful", status=200):
         """Check a complete success body that has no ``meta``."""
         self.assertEqual(response.status_code, status, response.text)
@@ -50,3 +55,11 @@ class ApiCase(HttpCase):
         if errors:
             body["errors"] = errors
         self.assertEqual(response.json(), body)
+
+
+class _FakeRequest:
+    """The two attributes ``Request.csrf_token`` needs."""
+
+    def __init__(self, case):
+        self.session = case.session
+        self.env = case.env
