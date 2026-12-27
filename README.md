@@ -169,7 +169,7 @@ Import these from `odoo.addons.base_api_response`. The docstrings describe every
 
 | Name | Use |
 | --- | --- |
-| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type` |
+| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and `auth="api_key"` |
 | `StandardResponse.success(data, message, meta, status_code, headers)` | choose the message, status or headers |
 | `StandardResponse.error(message, errors, status_code, headers, code)` | return an error |
 | `ApiError(message, errors, status_code, headers, code)` | raise an error, from any depth; can be subclassed |
@@ -280,18 +280,75 @@ There is nothing to configure. To change a default, turn on the developer mode a
 | `base_api_response.max_page_size` | 100 | largest page size a client can get |
 | `base_api_response.error_codes` | off | `True` adds a `code` to every error |
 
-## Authentication, CSRF, CORS and rate limits
+## Authentication
 
-The module adds no login method. Use what Odoo offers in `auth`:
+Choose who can call a route with `auth`:
 
-- `auth="bearer"` for other systems: the client sends an Odoo API key, and the request runs as the owner of the key.
-  Odoo 20 requires `bearer_scope` as well. `"rpc"` accepts the keys that users create in their preferences. A read-only key
-  gets status 403 when the controller writes.
-- `auth="user"` for pages of the same site, with the session cookie.
-- `auth="public"` for everyone, with the rights of the public user.
+| `auth` | For | The client sends |
+| --- | --- | --- |
+| `"api_key"` | other systems | an Odoo API key; added by this module |
+| `"bearer"` | other systems, and people who open the URL in their browser | an Odoo API key, or the session cookie; Odoo requires `bearer_scope` |
+| `"user"` | pages of the same site | the session cookie |
+| `"public"` | everyone | nothing; the request has the rights of the public user |
+
+### API keys
+
+```python
+@api_route("/api/orders", auth="api_key", methods=["GET"])
+def list_orders(self):
+    return paginate(request.env["sale.order"], [], ["id", "name"])
+```
+
+The client sends the key in one of two headers. If both are there, `Authorization` counts.
+
+```bash
+curl -H "Authorization: Bearer YOUR_API_KEY" http://localhost:8069/api/orders
+curl -H "X-API-Key: YOUR_API_KEY" http://localhost:8069/api/orders
+```
+
+The request runs as the owner of the key, with the access rights of that user. For another system, create a user with
+only the rights it needs, and create the key as that user. A session cookie is never accepted in place of a key.
+
+These are the API keys of Odoo itself: only their hash is stored, they can expire, and users delete them in their
+preferences. A missing key and one that is not valid get status 401 and a `WWW-Authenticate` header:
+
+```json
+{"success": false, "message": "The API key is not valid", "data": {}}
+```
+
+### Keys for one purpose
+
+An ordinary API key can do everything its owner can, also through the external API of Odoo. To limit a key to some of
+your routes, name a scope on them:
+
+```python
+@api_route("/api/orders", auth="api_key", bearer_scope="orders", methods=["GET"])
+```
+
+Then add the scope to the screen that creates keys:
+
+```python
+class ResUsersApikeysDescription(models.TransientModel):
+    _inherit = "res.users.apikeys.description"
+
+    scope = fields.Selection(selection_add=[("orders", "Orders API")], ondelete={"orders": "cascade"})
+```
+
+Users now choose between **RPC** and **Orders API** when they create a key. A key for `orders` works only on routes with
+that scope, and a key for `rpc` does not open them.
+
+Odoo 18 and 19 do not have this choice. The module adds it there, so your code is the same on all three. On those
+versions, keys with full access open the routes of every scope.
+
+### Read-only keys
+
+A read-only key gets status 403 when the controller writes. Send it in `Authorization`: in `X-API-Key` it is refused,
+because Odoo would not notice that it is read-only.
+
+## CSRF, CORS and rate limits
 
 A request that another website could make a browser send needs the CSRF token of Odoo in `csrf_token`. This concerns
-forms and requests without a body or content type. JSON requests and `auth="bearer"` need none. For a webhook that sends
+forms and requests without a body or content type. JSON requests, `auth="bearer"` and `auth="api_key"` need none. For a webhook that sends
 a form, set `csrf=False` and check the signature of the sender yourself.
 
 `cors="*"` works as in any Odoo route, and error answers have the header as well. Set rate limits in your proxy.

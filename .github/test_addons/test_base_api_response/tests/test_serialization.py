@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, MissingError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.base_api_response import serialize
-from odoo.addons.base_api_response.serialization import dumps
+from odoo.addons.base_api_response.tools.serialization import dumps
 
 
 @tagged("post_install", "-at_install")

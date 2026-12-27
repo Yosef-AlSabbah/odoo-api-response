@@ -6,9 +6,16 @@ Versions start with the Odoo version, for example `19.0.1.0.0`, and the rest fol
 
 ## Unreleased
 
+### Added
+
+- `auth="api_key"` for routes that need an Odoo API key, in `Authorization: Bearer` or `X-API-Key`. A browser session is
+  not accepted.
+- `bearer_scope` to limit a route to keys made for it.
+
 ### Changed
 
 - The repository holds one module, `base_api_response`. The example moved to the README, and the tests to `.github`.
+- The internal files are grouped in `http` and `tools`. Imports from `odoo.addons.base_api_response` stay the same.
 
 ## 20.0.1.0.0 - 2026-12-25
 

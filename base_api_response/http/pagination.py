@@ -11,11 +11,11 @@ from urllib.parse import urlencode
 from odoo.http import request
 from odoo.tools.translate import LazyTranslate
 
+from ..tools.serialization import serialize
+from ..tools.settings import MAX_PAGE_SIZE, PAGE_SIZE, get_positive_int, positive_int
+from ..tools.translation import translate
 from .exceptions import VALIDATION_FAILED, ApiError
 from .responses import StandardResponse
-from .serialization import serialize
-from .settings import MAX_PAGE_SIZE, PAGE_SIZE, get_positive_int, positive_int
-from .translation import translate
 
 _lt = LazyTranslate(__name__)
 
@@ -130,7 +130,7 @@ def paginate(
         a domain sent by the client.
     :type domain: list or odoo.fields.Domain
     :param fields: what to expose of each record, as in
-        :func:`~.serialization.serialize`. Can also be a function that receives
+        :func:`~..tools.serialization.serialize`. Can also be a function that receives
         the records of the page and returns a list.
     :type fields: list or Callable[[odoo.models.BaseModel], list]
     :param order: the sort order, by default the one of the model. The id is

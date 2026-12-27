@@ -2,6 +2,7 @@
 
 from odoo.http import route
 
+from .authentication import API_KEY_AUTH
 from .dispatcher import ROUTE_TYPE
 
 
@@ -21,8 +22,14 @@ def api_route(url=None, **routing):
       body, and the body wins over the query string.
     * A missing required argument is answered with status 400.
     * A response with an error status rolls back the changes in the database.
-    * No CSRF token is needed for a JSON body or with ``auth="bearer"``, which
-      other websites cannot send. Forms need one unless ``csrf=False``.
+    * No CSRF token is needed for a JSON body or with ``auth="bearer"`` or
+      ``auth="api_key"``, which other websites cannot send. Forms need one unless ``csrf=False``.
+
+    ``auth="api_key"`` is an addition to the values of Odoo. The client sends an
+    API key of Odoo in ``Authorization: Bearer`` or ``X-API-Key``, and the
+    request runs as the owner of the key. A browser session is not accepted.
+    With ``bearer_scope="orders"`` the route takes keys made for the scope
+    ``orders``; without it, keys made for ``rpc``.
 
     A module that extends the controller overrides the method in the usual way.
     ``super()`` returns the plain data, not a response.
@@ -30,8 +37,8 @@ def api_route(url=None, **routing):
     :param url: one or several paths. Leave it out when overriding a method.
     :type url: str or list[str] or None
     :param routing: the options of :func:`odoo.http.route`, such as ``auth``,
-        ``methods``, ``cors``, ``csrf`` and ``readonly``. Odoo requires
-        ``bearer_scope`` with ``auth="bearer"``.
+        ``methods``, ``cors``, ``csrf``, ``readonly`` and
+        ``bearer_scope``. Odoo requires the last with ``auth="bearer"``.
     :return: the decorator.
     :raise TypeError: if ``type`` is given.
 
@@ -44,4 +51,6 @@ def api_route(url=None, **routing):
     """
     if "type" in routing:
         raise TypeError("api_route() sets the route type itself.")
+    if routing.get("auth") == API_KEY_AUTH:
+        routing.setdefault("save_session", False)
     return route(url, type=ROUTE_TYPE, **routing)

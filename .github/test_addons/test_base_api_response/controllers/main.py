@@ -132,6 +132,22 @@ class TestApi(http.Controller):
     def create_tag(self, name):
         return request.env["test.api.response.tag"].create({"name": name}).name
 
+    @api_route("/test_api/key", auth="api_key", methods=["GET", "POST"], cors="*")
+    def key(self):
+        return request.env.user.login
+
+    @api_route("/test_api/key/scoped", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_scoped(self):
+        return request.env.user.login
+
+    @api_route("/test_api/key/tags", auth="api_key", methods=["POST"])
+    def key_create_tag(self, name):
+        return request.env["test.api.response.tag"].create({"name": name}).name
+
+    @http.route("/test_api/key/plain", type="http", auth="api_key", bearer_scope="test_api", methods=["GET"])
+    def key_plain(self):
+        return "never"
+
     @api_route("/test_api/cors", auth="user", methods=["GET"], cors="*")
     def cors(self):
         return "ok"

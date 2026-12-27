@@ -20,10 +20,11 @@ from odoo.http.dispatcher import Dispatcher
 from odoo.http.router import root
 from odoo.tools.translate import LazyTranslate
 
+from ..tools.translation import translate
+from .authentication import API_KEY_AUTH, API_KEY_HEADER
 from .exceptions import VALIDATION_FAILED, ApiError, describe_exception
 from .pagination import PAGE_PARAM, PAGE_SIZE_PARAM
 from .responses import StandardResponse
-from .translation import translate
 
 _lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
@@ -70,8 +71,14 @@ class StandardizedDispatcher(Dispatcher):
         :param dict args: the arguments found in the path.
         """
         # Before super(), which ends the request here for a CORS preflight.
-        self.request.future_response.headers.set(REQUEST_ID_HEADER, self.request_id)
-        return super().pre_dispatch(rule, args)
+        headers = self.request.future_response.headers
+        headers.set(REQUEST_ID_HEADER, self.request_id)
+        try:
+            return super().pre_dispatch(rule, args)
+        finally:
+            allowed = headers.get("Access-Control-Allow-Headers")
+            if allowed and rule.endpoint.routing["auth"] == API_KEY_AUTH:
+                headers.set("Access-Control-Allow-Headers", f"{allowed}, {API_KEY_HEADER}")
 
     def dispatch(self, endpoint, args):
         """Collect the arguments, call the controller and format its result.
@@ -203,8 +210,9 @@ class StandardizedDispatcher(Dispatcher):
     def _check_csrf(self, endpoint, params):
         """Refuse a request that another website could have made the browser send.
 
-        A browser asks for permission (CORS) before it sends JSON or an
-        ``Authorization`` header to another website, so those need no token.
+        A browser asks for permission (CORS) before it sends JSON, an
+        ``Authorization`` or an ``X-API-Key`` header to another website, so
+        those need no token.
 
         :param endpoint: the controller method.
         :param dict params: the arguments. The token is removed from them.
@@ -215,7 +223,7 @@ class StandardizedDispatcher(Dispatcher):
         if (
             self.request.httprequest.method in SAFE_METHODS
             or not routing.get("csrf", True)
-            or routing["auth"] == "bearer"
+            or routing["auth"] in ("bearer", API_KEY_AUTH)
             or self._is_json()
         ):
             return
