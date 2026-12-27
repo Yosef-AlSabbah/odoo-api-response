@@ -8,7 +8,12 @@ Run it with the Odoo shell, on a database that can be thrown away::
 import sys
 
 # ``env`` is provided by the Odoo shell.
-MODULES = ("base_api_response", "test_base_api_response")
+MODULES = (
+    "base_api_response",
+    "base_api_response_key",
+    "test_base_api_response",
+    "test_base_api_response_key",
+)
 
 env["ir.module.module"].search([("name", "=", "base_api_response")]).button_immediate_uninstall()  # noqa: F821
 
@@ -17,7 +22,9 @@ cr.execute("SELECT name FROM ir_module_module WHERE name IN %s AND state != 'uni
 left = [f"module {name}" for (name,) in cr.fetchall()]
 cr.execute("SELECT module, name FROM ir_model_data WHERE module IN %s", [MODULES])
 left += [f"record {module}.{name}" for module, name in cr.fetchall()]
-cr.execute("SELECT tablename FROM pg_tables WHERE tablename LIKE 'test_api_response%'")
+cr.execute(
+    "SELECT tablename FROM pg_tables WHERE tablename LIKE 'test_api_response%' OR tablename LIKE 'api_response%'"
+)
 left += [f"table {name}" for (name,) in cr.fetchall()]
 
 print("Left after uninstalling:", ", ".join(left) or "nothing")

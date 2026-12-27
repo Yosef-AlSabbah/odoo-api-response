@@ -100,6 +100,11 @@ msgid "API Request with an Idempotency Key"
 msgstr ""
 
 #. module: base_api_response
+#: model:ir.model.fields,field_description:base_api_response.field_res_config_settings__api_response_callers
+msgid "Accepted callers"
+msgstr ""
+
+#. module: base_api_response
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Access denied"
@@ -110,6 +115,11 @@ msgstr ""
 msgid ""
 "Add a fixed name to every error, such as not_found, that programs can rely "
 "on."
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "All"
 msgstr ""
 
 #. module: base_api_response
@@ -150,6 +160,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "Bad request"
+msgstr ""
+
+#. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid "Callers"
 msgstr ""
 
 #. module: base_api_response
@@ -347,6 +362,14 @@ msgid ""
 msgstr ""
 
 #. module: base_api_response
+#: model_terms:ir.ui.view,arch_db:base_api_response.res_config_settings_view_form
+msgid ""
+"Technical names of the models that can use the routes with a login, such as "
+"res.users, res.partner. Leave it empty to accept all. A route can have its "
+"own list."
+msgstr ""
+
+#. module: base_api_response
 #. odoo-python
 #: code:addons/base_api_response/http/authentication.py:0
 msgid "The API key is not valid"
@@ -416,6 +439,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base_api_response/http/exceptions.py:0
 msgid "The values are not allowed."
+msgstr ""
+
+#. module: base_api_response
+#. odoo-python
+#: code:addons/base_api_response/models/res_config_settings.py:0
+msgid "There is no model with the name %s."
 msgstr ""
 
 #. module: base_api_response

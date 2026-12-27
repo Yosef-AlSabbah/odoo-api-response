@@ -24,7 +24,7 @@
                 <div invisible="not signing_secret">
                     <h3 class="fw-bold">Signing secret</h3>
                     <p>Some routes only accept signed requests. Sign them with this secret, and never send it.</p>
-                    <p><code><field name="signing_secret" readonly="True" /></code></p>
+                    <p><code><field name="signing_secret" readonly="True" class="d-inline text-break" /></code></p>
                     <p>It is not shown again, and it stops working when you delete the key.</p>
                 </div>
             </xpath>
