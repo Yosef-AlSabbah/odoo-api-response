@@ -10,5 +10,6 @@ from . import (
     test_requests,
     test_responses,
     test_serialization,
+    test_settings,
     test_signature,
 )

@@ -7,14 +7,12 @@ import time
 from odoo.http import request
 from odoo.tools.translate import LazyTranslate
 
-from ..tools.settings import SIGNATURE_MAX_AGE, get_positive_int
+from ..tools.settings import DEFAULT_SIGNATURE_MAX_AGE, SIGNATURE_MAX_AGE, get_positive_int
 from ..tools.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, sign_request
 from .authentication import API_KEY_AUTH, read_api_key
 from .exceptions import ApiError
 
 _lt = LazyTranslate(__name__)
-
-DEFAULT_MAX_AGE = 300
 
 SIGNATURE_REQUIRED = _lt("A signature is required")
 SIGNATURE_EXPIRED = _lt("The time of the signature is too far from the time of the server")
@@ -54,7 +52,7 @@ def _check_own_signature():
         raise _refused(SIGNATURE_REQUIRED, "signature_required")
     if not re.fullmatch(r"[0-9]{1,12}", timestamp):
         raise _refused(SIGNATURE_INVALID, "signature_invalid")
-    if abs(time.time() - int(timestamp)) > get_positive_int(SIGNATURE_MAX_AGE, DEFAULT_MAX_AGE):
+    if abs(time.time() - int(timestamp)) > get_positive_int(SIGNATURE_MAX_AGE, DEFAULT_SIGNATURE_MAX_AGE):
         raise _refused(SIGNATURE_EXPIRED, "signature_expired")
     secret = request.env["res.users.apikeys"]._signing_secret(read_api_key(httprequest.headers))
     expected = sign_request(secret, httprequest.method, _request_target(), httprequest.get_data(), timestamp)

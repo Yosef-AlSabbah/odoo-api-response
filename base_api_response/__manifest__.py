@@ -8,7 +8,10 @@
     "support": "support@sudoo.sh",
     "maintainer": "Sudoo.sh, Yousef M. Y. Al Sabbah",
     "license": "LGPL-3",
-    "depends": ["base", "web"],
-    "data": ["views/res_users_apikeys_views.xml"],
+    "depends": ["base_setup", "web"],
+    "data": [
+        "views/res_config_settings_views.xml",
+        "views/res_users_apikeys_views.xml",
+    ],
     "images": ["static/description/banner.png"],
 }

@@ -1,7 +1,7 @@
 """Read the system parameters of this addon.
 
-An administrator creates them only to change a default, so a missing parameter is
-the normal case, and one that is not valid must not take the API down.
+An administrator changes them in the settings of Odoo. A missing parameter is the
+normal case, and one that is not valid must not take the API down.
 """
 
 import contextlib
@@ -18,9 +18,14 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = "base_api_response.default_page_size"
 MAX_PAGE_SIZE = "base_api_response.max_page_size"
 SIGNATURE_MAX_AGE = "base_api_response.signature_max_age"
-IDEMPOTENCY_MAX_AGE = "base_api_response.idempotency_max_age"
+IDEMPOTENCY_HOURS = "base_api_response.idempotency_hours"
 IDEMPOTENCY_REQUIRED = "base_api_response.idempotency_required"
 ERROR_CODES = "base_api_response.error_codes"
+
+DEFAULT_PAGE_SIZE = 10
+DEFAULT_MAX_PAGE_SIZE = 100
+DEFAULT_SIGNATURE_MAX_AGE = 300
+DEFAULT_IDEMPOTENCY_HOURS = 24
 
 
 def positive_int(text):
