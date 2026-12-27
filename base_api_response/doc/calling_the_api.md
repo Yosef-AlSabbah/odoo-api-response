@@ -10,15 +10,22 @@ The addresses in this guide are examples. The person who runs the system tells y
 
 ## 1. Get an API key
 
-A key belongs to a user, and your program can see and do what that user can.
+There are two kinds of keys, and you use them in the same way:
+
+- **A key of a user.** Your program can see and do what that user can. You make it yourself, as below.
+- **A key of something else**, such as a customer, a vehicle or a device. It needs no user account and only opens some
+  paths. The person who runs the system gives it to you, or your app gets it when you log in there.
+
+To make a key of a user:
 
 1. Log in to Odoo and open your user preferences, then **Security**.
 2. Click the button that adds an API key (its name depends on the version of Odoo), and confirm your password.
 3. Enter what the key is for and how long it is valid. If there is a choice of access, take the one for this API.
 4. Copy the key. If a **signing secret** is shown, copy it too. Neither is shown again.
 
-Keep both like passwords: on your server, never in a web page, a mobile app or a repository. To stop a key, delete it on
-the same screen.
+Keep both like passwords: on your server, never in a web page, a mobile app or a repository. Only a key that belongs to
+one customer or device may be stored on that phone or device. To stop a key of a user, delete it on the same screen. To
+stop another one, ask the person who runs the system.
 
 ## 2. Get data
 
@@ -78,7 +85,8 @@ create_contact({"name": "Azure"}, key)
 ```
 
 A key works for one day, unless the system has another limit. It has up to 255 letters, digits and signs, without spaces.
-After an error nothing was saved, and you can use the key again. Some paths refuse requests without a key, and a path that
+After an error you can correct the request and use the key again. If the answer has `Idempotency-Replayed: true`, the
+error itself was saved, for example a wrong code that counts as an attempt: use a new key to try again. Some paths refuse requests without a key, and a path that
 needs no login may ignore it: ask the person who runs the system.
 
 | `code` | Meaning | What to do |
@@ -139,7 +147,7 @@ Choose the size with `?page_size=50`. The system has a maximum, usually 100.
 | --- | --- | --- |
 | 400 | the request is not right | read `errors` and correct it |
 | 401 | the key or the signature is missing or not valid | check the key, its expiry date and the signature |
-| 403 | the user of the key may not do this | ask for the right |
+| 403 | the owner of the key may not do this, or is of a kind that the path does not accept | ask for the right |
 | 404 | there is no such record or page | |
 | 405 | the path does not take this method | see the `Allow` header |
 | 409, 422 | the request is clear, but not possible now | show `message` to a person |
@@ -147,7 +155,7 @@ Choose the size with `?page_size=50`. The system has a maximum, usually 100.
 | 500 | a fault in the system | report it with the request id |
 | 503 | the system is busy | try again after a few seconds |
 
-Nothing is saved when the answer is an error. If you get no answer at all, for example after a time-out, the data may have
+What you sent is not saved when the answer is an error. If you get no answer at all, for example after a time-out, the data may have
 been saved: send the request again with the same [idempotency key](#send-it-again-safely), or check first.
 
 Every answer has the header `X-Request-ID`. Quote it when you report a problem. You can also send your own.
