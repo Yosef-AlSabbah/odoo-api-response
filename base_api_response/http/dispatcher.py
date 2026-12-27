@@ -23,6 +23,7 @@ from .authentication import API_KEY_AUTH, API_KEY_HEADER
 from .exceptions import VALIDATION_FAILED, ApiError, describe_exception
 from .pagination import PAGE_PARAM, PAGE_SIZE_PARAM
 from .responses import StandardResponse
+from .signature import check_signature
 
 _lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
@@ -87,11 +88,12 @@ class StandardizedDispatcher(Dispatcher):
         :param endpoint: the controller method.
         :param dict args: the arguments found in the path.
         :rtype: odoo.http.Response
-        :raise ApiError: if the body, the CSRF token or an argument is not valid.
+        :raise ApiError: if the signature, the body, the CSRF token or an argument is not valid.
         :raise werkzeug.exceptions.HTTPException: if the response has an error
             status, to discard the changes in the database.
         """
         self._check_options(endpoint)
+        check_signature(endpoint.routing)
         body = self._parse_json_body()
         params = self.request.get_http_params()
         if isinstance(body, dict):
@@ -210,7 +212,7 @@ class StandardizedDispatcher(Dispatcher):
 
         A browser asks for permission (CORS) before it sends JSON, an
         ``Authorization`` or an ``X-API-Key`` header to another website, so
-        those need no token.
+        those need no token. It cannot sign a request either.
 
         :param endpoint: the controller method.
         :param dict params: the arguments. The token is removed from them.
@@ -222,6 +224,7 @@ class StandardizedDispatcher(Dispatcher):
             self.request.httprequest.method in SAFE_METHODS
             or not routing.get("csrf", True)
             or routing["auth"] in ("bearer", API_KEY_AUTH)
+            or routing.get("signed")
             or self._is_json()
         ):
             return
