@@ -118,6 +118,7 @@ Odoo 20 changed what the module builds on, so `20.0` also differs in the code:
 | Scope of an API key | chosen on the screen of Odoo | `wizard/res_users_apikeys_description.py` and its view add the choice |
 | Access rights | `ir.access.csv` | `ir.model.access.csv` and record rules |
 | Authentication methods | take `routing` | take no argument |
+| Window that shows a new key | a `Model` without a table | an `AbstractModel` |
 | New keys for records | `new_api_key()` | `secrets.token_hex()` |
 
 Versions look like `19.0.1.2.3`: the Odoo version, then major, minor and patch. A change to the format that can break a
