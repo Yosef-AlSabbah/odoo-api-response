@@ -6,7 +6,7 @@ The addresses in this guide are examples. The person who runs the system tells y
 
 - the address of the system, here `https://odoo.example.com`;
 - the paths you can call, and the fields they take and return, here `/api/contacts`;
-- whether requests must be signed.
+- whether requests need an idempotency key, or must be signed.
 
 ## 1. Get an API key
 
@@ -40,6 +40,54 @@ Send JSON, and say so in `Content-Type`:
 curl -X POST -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
     -d '{"name": "Azure"}' https://odoo.example.com/api/contacts
 ```
+
+### Send it again safely
+
+If you get no answer, for example after a time-out, you cannot know whether your data was saved. Give each request that
+changes data a key of its own, and you can send it again without doing it twice:
+
+```bash
+curl -X POST -H "X-API-Key: $API_KEY" -H "Idempotency-Key: 0b6e6c0e-6f0a-4d0c-9f43-5b1a4c1f2a77" \
+    -H "Content-Type: application/json" -d '{"name": "Azure"}' https://odoo.example.com/api/contacts
+```
+
+1. Make a new random key for each new thing you want to do, such as a UUID, and save it with your data.
+2. If there is no answer, send the same request with the **same key**.
+3. You get the answer of the first request. The header `Idempotency-Replayed: true` tells you that it is a repetition.
+
+```python
+import time, uuid
+import requests
+
+
+def create_contact(data, key, attempts=5):
+    headers = {"X-API-Key": API_KEY, "Idempotency-Key": key}
+    for attempt in range(attempts):
+        try:
+            response = requests.post("https://odoo.example.com/api/contacts", json=data, headers=headers, timeout=30)
+            if response.status_code != 503 and response.json().get("code") != "idempotency_in_progress":
+                return response.json()
+        except requests.RequestException:
+            pass
+        time.sleep(2**attempt)
+    raise RuntimeError("No answer. Try again later with the same key.")
+
+
+key = str(uuid.uuid4())  # save it before you call
+create_contact({"name": "Azure"}, key)
+```
+
+A key works for one day, unless the system has another limit. It has up to 255 letters, digits and signs, without spaces.
+After an error nothing was saved, and you can use the key again. Some paths refuse requests without a key, and a path that
+needs no login may ignore it: ask the person who runs the system.
+
+| `code` | Meaning | What to do |
+| --- | --- | --- |
+| `idempotency_key_required` | the path needs a key | send one |
+| `idempotency_key_invalid` | the key is empty, too long or has other characters | use a UUID |
+| `idempotency_in_progress` | your first request still runs | wait a second, then send it again |
+| `idempotency_key_reused` | you used the key for a different request | use a new key |
+| `idempotency_not_repeatable` | the request was carried out, but its answer was not kept | read the data to see the result |
 
 ## 4. Read the answer
 
@@ -100,7 +148,7 @@ Choose the size with `?page_size=50`. The system has a maximum, usually 100.
 | 503 | the system is busy | try again after a few seconds |
 
 Nothing is saved when the answer is an error. If you get no answer at all, for example after a time-out, the data may have
-been saved: check before you send it again.
+been saved: send the request again with the same [idempotency key](#send-it-again-safely), or check first.
 
 Every answer has the header `X-Request-ID`. Quote it when you report a problem. You can also send your own.
 

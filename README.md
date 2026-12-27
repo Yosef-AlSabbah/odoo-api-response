@@ -145,7 +145,7 @@ raise ApiError("This product is out of stock", status_code=409, code="out_of_sto
 {"success": false, "message": "This product is out of stock", "code": "out_of_stock", "data": {}}
 ```
 
-To have a code in every error, turn on the setting `base_api_response.error_codes`. An error that names none then
+To have a code in every error, turn on **Error codes** in the settings. An error that names none then
 gets one by its status, such as `not_found`, `permission_denied` or `server_error`, and `validation_error` for status 400
 with `errors`.
 
@@ -168,7 +168,7 @@ Import these from `odoo.addons.base_api_response`. The docstrings describe every
 
 | Name | Use |
 | --- | --- |
-| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and adds `auth="api_key"` and `signed` |
+| `api_route(url, **options)` | declare a route; takes the options of `http.route` except `type`, and adds `auth="api_key"`, `signed` and `idempotency` |
 | `StandardResponse.success(data, message, meta, status_code, headers)` | choose the message, status or headers |
 | `StandardResponse.error(message, errors, status_code, headers, code)` | return an error |
 | `ApiError(message, errors, status_code, headers, code)` | raise an error, from any depth; can be subclassed |
@@ -270,15 +270,21 @@ Behind a proxy, set `proxy_mode = True` in the Odoo configuration so that the li
 
 ## Settings
 
-There is nothing to configure. To change a default, turn on the developer mode and create these under
-**Settings > Technical > System Parameters**. An argument of `paginate()` wins over the page sizes, and a page size that is not valid is ignored with a warning.
+Everything works without configuration. To change a default, open **Settings > API** in Odoo. No code, file or restart is
+needed, and each database has its own values.
 
-| System parameter | Default | Meaning |
-| --- | --- | --- |
-| `base_api_response.default_page_size` | 10 | page size when the client asks for none |
-| `base_api_response.max_page_size` | 100 | largest page size a client can get |
-| `base_api_response.signature_max_age` | 300 | how far the time of a signature may be from the clock of the server, in seconds |
-| `base_api_response.error_codes` | off | `True` adds a `code` to every error |
+| Option | Default | Meaning | System parameter |
+| --- | --- | --- | --- |
+| Items per page | 10 | page size when the client asks for none | `default_page_size` |
+| Maximum items per page | 100 | largest page size a client can get | `max_page_size` |
+| Error codes | off | add a `code` to every error | `error_codes` |
+| Require idempotency keys | off | refuse requests that change data without an `Idempotency-Key` | `idempotency_required` |
+| Keep idempotency keys | 24 hours | how long a key and its answer are kept | `idempotency_hours` |
+| Maximum age of a signature | 300 seconds | how far the time of a signature may be from the clock of the server | `signature_max_age` |
+
+To set them from a script, for example for a new database, use the system parameters. Their names start with
+`base_api_response.`, and a switch takes the text `True`. A number that is not valid is ignored with a warning. The page
+sizes you give to `paginate()` win over the settings.
 
 ## Authentication
 
@@ -364,8 +370,8 @@ from odoo.addons.base_api_response import sign_request
 headers = {"X-API-Key": key, **sign_request(secret, "POST", "/api/orders", body)}
 ```
 
-The same request can be sent again within the five minutes. If that would do harm, take a unique reference from the client
-and refuse one you already have. Always use HTTPS: the signature does not hide anything.
+The same request can be sent again within the five minutes. If that would do harm, take a unique reference in the body and
+refuse one you already have. An `Idempotency-Key` does not replace this, because the signature does not cover it. Always use HTTPS: the signature does not hide anything.
 
 A webhook usually has a signature of its own. Give a function that checks it. It receives the request, and works with any
 `auth`:
@@ -379,10 +385,57 @@ def is_from_shop(request):
 @api_route("/api/shop/webhook", auth="public", signed=is_from_shop, methods=["POST"])
 ```
 
-### A guide for the people who call your API
+## Idempotency keys
 
-[Calling the API](base_api_response/doc/calling_the_api.md) explains how to get a key, send and sign requests, and read
-answers and errors, with examples in Python, JavaScript and shell. Send it to them, or copy it and put in your own paths.
+When a request gets no answer, for example after a time-out, the client cannot know whether it was carried out. With an
+`Idempotency-Key` it can simply send the request again:
+
+```bash
+curl -X POST -H "X-API-Key: YOUR_API_KEY" -H "Idempotency-Key: 0b6e6c0e-6f0a-4d0c-9f43-5b1a4c1f2a77" \
+    -H "Content-Type: application/json" -d '{"name": "Azure"}' http://localhost:8069/api/contacts
+```
+
+The first request runs. Every repetition with the same key gets the same status and body, with the header
+`Idempotency-Replayed: true`, and your controller does not run. The key is optional, and you can require it:
+
+| `idempotency` | Effect |
+| --- | --- |
+| not given | clients can send a key; requests without a user ignore it |
+| `"optional"` | clients can send a key, also without a user |
+| `"required"` | a request without a key gets status 400 |
+| `"off"` | the header is ignored |
+
+```python
+@api_route("/api/payments", auth="api_key", idempotency="required", methods=["POST"])
+```
+
+To require keys on all routes, turn on **Require idempotency keys** in the settings. Routes with `"off"` and
+requests without a user are left out, unless their route says `"optional"` or `"required"`.
+
+- **Which requests.** All methods except `GET`, `HEAD`, `OPTIONS` and `TRACE`.
+- **Whose key.** A key belongs to a user, so two users can use the same one. Everyone who calls an `auth="public"` route
+  is the same user, and could get the answer of someone else by guessing the key. Allow keys there only if the answer
+  is no secret.
+- **Errors free the key.** An error saves nothing, so the client can correct the request and use the key again.
+- **Together or not at all.** The key is saved in the same transaction as your changes. This does not cover what leaves the
+  database: an e-mail or a payment that was sent before an error is sent again with the next attempt.
+- **Two at the same time.** The second gets status 409 while the first still runs.
+- **Files and streams** are not kept. A repetition is not carried out, and gets status 409.
+- **What is stored.** The answers are in the database until the key expires, and no user can read them there. The key itself is
+  not stored. Use `"off"` for answers that must not be stored, such as passwords.
+
+| Status | `code` | Reason |
+| --- | --- | --- |
+| 400 | `idempotency_key_required` | the route needs a key |
+| 400 | `idempotency_key_invalid` | the key is empty, longer than 255 characters, or has spaces or other than ASCII characters |
+| 409 | `idempotency_in_progress` | the first request still runs; see the `Retry-After` header |
+| 409 | `idempotency_not_repeatable` | the request was carried out, but the answer was a file or a stream |
+| 422 | `idempotency_key_reused` | the key belongs to a request with another method, address or content |
+
+## A guide for the people who call your API
+
+[Calling the API](base_api_response/doc/calling_the_api.md) explains how to get a key, send, repeat and sign requests, and
+read answers and errors, with examples in Python, JavaScript and shell. Send it to them, or copy it and put in your own paths.
 
 ## CSRF, CORS and rate limits
 
